@@ -170,8 +170,15 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 .film .tc{grid-area:1/1;text-align:center;font-family:var(--display,inherit);font-weight:600;font-size:clamp(26px,5.4vw,54px);line-height:1.08;color:#fff;letter-spacing:-.01em;text-wrap:balance;opacity:0;transform:scale(1.07);transition:opacity .9s ease,transform 2.6s ease-out;padding:0 4px}
 .film .tc em{font-style:normal;color:#ff6b5e} .film .tc .kv{display:block;font-size:clamp(72px,19vw,190px);line-height:.95;letter-spacing:-.03em;color:#fff;text-shadow:0 0 60px rgba(255,140,66,.55)}
 .film .tc .kl{display:block;font-size:clamp(17px,2.6vw,28px);line-height:1.25;color:#ffd9bd;margin-top:14px;font-weight:500}
+.film .tc .ke{display:block;font-family:var(--mono,monospace);font-size:clamp(11px,1.35vw,15px);letter-spacing:.28em;text-transform:uppercase;color:#ff8c42;margin-top:16px;font-weight:500}
+.film .tz[data-i="4"] .ke{animation:kline .9s ease 2.4s both}
+.film .fcase{transition:opacity 1s ease,transform 1s ease,border-color .8s,box-shadow .8s}
+.film[data-i="1"] .fcase:nth-child(n+2),.film[data-i="2"] .fcase:nth-child(3),.film[data-i="3"] .fcase:nth-child(3){opacity:0;transform:translateY(14px)}
+.film[data-i="3"] .fcase:nth-child(-n+2){opacity:.55}
+.film[data-i="1"] .fs,.film[data-i="2"] .fs,.film[data-i="3"] .fs,.film[data-i="1"] .fn,.film[data-i="2"] .fn,.film[data-i="3"] .fn{opacity:0} .film .fs,.film .fn{transition:opacity 1.2s ease 1.2s}
+.film[data-i="4"] .fcase.win{transition-delay:1.1s}
 .film .tc.end{transform:none;transition:opacity .2s}
-.film .tz[data-i="4"] .kv{animation:kboom .7s cubic-bezier(.2,.9,.25,1) both} .film .tz[data-i="4"] .kl{animation:kline .8s ease 1s both}
+.film .tz[data-i="4"] .kv{animation:kboom .7s cubic-bezier(.2,.9,.25,1) both} .film .tz[data-i="4"] .kl{animation:kline .9s ease 1.3s both}
 .film .tz[data-i="4"]::after{content:"";grid-area:1/1;align-self:stretch;border-radius:12px;background:radial-gradient(ellipse at center,rgba(255,200,150,.9),rgba(255,140,66,.25) 45%,transparent 70%);animation:kflash .9s ease-out both;pointer-events:none}
 @keyframes kboom{0%{transform:scale(3.4);opacity:0;filter:blur(14px)}55%{transform:scale(.96);opacity:1;filter:blur(0)}75%{transform:scale(1.03)}100%{transform:scale(1)}}
 @keyframes kflash{0%{opacity:0}18%{opacity:1}100%{opacity:0}} @keyframes kline{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -179,7 +186,7 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 .film .treplay{display:block;margin:0 auto;font:500 12.5px var(--mono,monospace);color:#b9c6cc;background:none;border:1px solid #33454e;border-radius:999px;padding:5px 14px;cursor:pointer} .film .treplay:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
 .film .treplay[hidden]{display:none} .film li,.film .fbat b{font-family:var(--body,system-ui)} .film .fbat b{font-family:var(--display,inherit)}
 .film .fs{text-align:center;margin-left:auto;margin-right:auto}
-@media (prefers-reduced-motion:reduce){.film .tz{animation:none} .film .tc{transition:none} .film .kv,.film .kl,.film .tz::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.film .tz{animation:none} .film .tc,.film .fcase,.film .fs,.film .fn{transition:none} .film .ke,.film .kv,.film .kl,.film .tz::after{animation:none!important}}
 .film .fs{font-size:clamp(15px,1.6vw,17.5px);line-height:1.5;color:#b9c6cc;max-width:62ch;margin-top:14px}
 .film .fcases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:22px}
 .film .fcase{background:#131f25;border:1.5px solid #2a3b44;border-radius:12px;padding:16px;min-width:0}
@@ -266,22 +273,22 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <div class="film">
 <div class="tz" aria-label="Teaser">
 <p class="tc">One sensor.<br><em>No confidence.</em></p>
-<p class="tc">More sensors.<br><em>No battery.</em> It drains.</p>
+<p class="tc">Advanced medical-grade sensors.<br><em>No battery.</em> It drains.</p>
 <p class="tc">What to do now?</p>
-<p class="tc end"><span class="kv">KavAI</span><span class="kl">One ring. Many sensors. This was never possible.</span></p>
+<p class="tc end"><span class="kv">KavAI</span><span class="kl">One ring. Many sensors. This was never possible.</span><span class="ke">A new era of intelligent sensing for human health</span></p>
 </div>
 <button type="button" class="treplay" hidden>Replay</button>
-<p class="fs">The sensors that read your body well use too much power for a ring. The KavAI model learns the signals of your body and switches each sensor on only when it is needed, so one ring can carry all of them.</p>
+<p class="fs">Advanced medical-grade sensors read your body well, but they use too much power for a ring. The KavAI model learns the signals of your body and switches each sensor on only when it is needed, so one ring can carry all of them.</p>
 <div class="fcases">
 <div class="fcase"><p class="ft">One low-power sensor</p><p class="fd">What rings and watches do today</p>
 <div class="fbat"><span class="cell"><span class="fill" style="width:92%"></span></span><b>days</b></div>
-<ul><li class="ok">Battery lasts</li><li class="no">Reading not acceptable: ± 17.3 mmHg, the pass mark is 8</li></ul></div>
-<div class="fcase"><p class="ft">Many sensors, always on</p><p class="fd">Tried many times, and it failed</p>
+<ul><li class="ok">Works on power: the battery lasts</li><li class="no">Fails on the reading: ± 17.3 mmHg, the pass mark is 8. No confidence</li></ul></div>
+<div class="fcase"><p class="ft">Add advanced medical-grade sensors</p><p class="fd">Always on. Tried many times, and it failed</p>
 <div class="fbat"><span class="cell"><span class="fill bad" style="width:7%"></span></span><b>about 1 hour</b></div>
-<ul><li class="ok">The accurate sensors are there</li><li class="no">Battery empty in about an hour: 37.5 mW</li></ul></div>
-<div class="fcase win"><p class="ft">Many sensors, run by the KavAI model</p><p class="fd">Each sensor wakes only when it is needed</p>
+<ul><li class="ok">Laser and ultrasound: the accurate sensing is there</li><li class="no">Fails on power: 37.5 mW drains the battery in about an hour</li></ul></div>
+<div class="fcase win"><p class="ft">KavAI: medical-grade sensors, one model</p><p class="fd">Each sensor wakes only when it is needed</p>
 <div class="fbat"><span class="cell"><span class="fill" style="width:92%"></span></span><b>6.75 days</b></div>
-<ul><li class="ok">Battery lasts: 6.75 days at ring size 9</li><li class="ok">Reading inside the pass mark: ± 7.4 to 7.6 mmHg in simulation</li></ul></div>
+<ul><li class="ok">Works on power: 6.75 days at ring size 9</li><li class="ok">Works on the reading: ± 7.4 to 7.6 mmHg in simulation, inside the pass mark</li></ul></div>
 </div>
 <p class="fn"><strong>Blood pressure first.</strong> The same model can take in more sensors and more vital signs, such as heart rhythm, oxygen, temperature and artery health, because a sensor costs power only in the moments it is used. That is how it can learn what is normal for you and flag when something is going wrong.</p>
 </div>
@@ -676,9 +683,9 @@ document.querySelectorAll('.sheet').forEach(function (f) {
 <script>
 (function () {
   var tz = document.querySelector('.film .tz'); if (!tz) return;
-  var btn = document.querySelector('.film .treplay'), dur = [0, 2800, 3200, 2400], timer;
+  var btn = document.querySelector('.film .treplay'), dur = [0, 5000, 5500, 4200], film = tz.parentNode, timer;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  function step(i) { tz.setAttribute('data-i', i); if (i < 4) timer = setTimeout(function () { step(i + 1); }, dur[i]); else btn.hidden = false; }
+  function step(i) { tz.setAttribute('data-i', i); film.setAttribute('data-i', i); if (i < 4) timer = setTimeout(function () { step(i + 1); }, dur[i]); else btn.hidden = false; }
   function play() { clearTimeout(timer); btn.hidden = true; step(1); }
   btn.addEventListener('click', play); play();
 })();
