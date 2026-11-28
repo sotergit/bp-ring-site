@@ -162,7 +162,7 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 .sheet.open{grid-column:1/-1;cursor:zoom-out;overflow-x:auto} .sheet.open img{min-width:1100px}
 .sheetblock{margin-top:22px} .sheetblock h3{font-family:var(--display);font-size:16px;margin:0 0 6px}
 .layers b{font-family:var(--mono);font-size:12.5px;font-weight:500} @media (max-width:560px){.layers li{grid-template-columns:1fr;gap:2px}}
-
+.tok .tokgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:10px} .tok figure{margin:0;background:var(--plate);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0} .tok figcaption{font-family:var(--display);font-size:15px;margin-bottom:6px} .tok svg{width:100%;height:auto;display:block;font-family:var(--body,system-ui)} .tok .note{margin:8px 0 0;font-size:12.5px;color:var(--muted)} .tok h2{font-size:clamp(24px,3.6vw,36px)}
 .film{margin:0 0 18px;border-radius:14px;background:#0c1519;color:#e8eef0;border:1px solid #22323a;padding:clamp(18px,3.5vw,34px)}
 .film p{margin:0} .film .fk{font-family:var(--mono,monospace);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8fa0a8;margin-bottom:12px}
 .film .tz{display:grid;align-items:center;min-height:clamp(220px,34vw,360px);overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(255,107,94,.16),transparent 62%);animation:tbeat 1.4s ease-in-out infinite;margin:-6px 0 0}
@@ -299,8 +299,8 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <div class="film">
 <div class="tz" aria-label="Teaser">
 <p class="tc">Right now, your body is sending signals.<br><em>No one is listening.</em></p>
-<p class="tc imp"><span class="num">1.4 billion</span>people have high blood pressure.<span class="src">WHO Global Hypertension Report 2025</span></p>
-<p class="tc imp"><span class="num">10 million+</span>deaths a year are linked to it.<br>About 600 million don't know they have it.<span class="src">WHO Global Hypertension Report 2025</span></p>
+<p class="tc imp"><span class="num">1.4 billion</span>adults have high blood pressure.<span class="src">WHO Global Hypertension Report 2025</span></p>
+<p class="tc imp"><span class="num">10 million+</span>deaths a year are linked to it when uncontrolled.<br>About 600 million don't know they have it.<span class="src">WHO Global Hypertension Report 2025</span></p>
 <p class="tc">The only way to know? <em>A cuff.</em><br>One squeeze. One noisy number.</p>
 <p class="tc">One sensor.<br><em>No confidence.</em></p>
 <p class="tc">Advanced medical-grade sensors.<br><em>No power budget</em> in a wearable.</p>
@@ -308,7 +308,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <p class="tc end"><span class="kv">KavAI</span><span class="kc">The curiosity model</span><span class="kl">No cuff. Many sensors. One ring.<br>This was never possible in a machine's power budget.</span><span class="ke">A new era of intelligent sensing for human health</span><span class="km">Your body is sending signals. <b>Now we can listen.</b></span></p>
 </div>
 <button type="button" class="treplay" hidden>Replay</button>
-<div class="fimp"><div><b>1.4 billion</b><span>adults live with high blood pressure</span></div><div><b>600 million</b><span>do not know they have it</span></div><div><b>10 million+</b><span>deaths a year are linked to it</span></div><p>Source: WHO Global Hypertension Report 2025. Blood pressure changes from minute to minute, so one reading is a noisy basis for care.</p></div>
+<div class="fimp"><div><b>1.4 billion</b><span>adults live with high blood pressure</span></div><div><b>600 million</b><span>do not know they have it</span></div><div><b>10 million+</b><span>deaths a year linked to uncontrolled high blood pressure</span></div><p>Source: WHO Global Hypertension Report 2025. Blood pressure changes from minute to minute, so one reading is a noisy basis for care.</p></div>
 <p class="fs">No cuff to wear: nothing inflates on your arm, and a few cuff readings in the first week set the ring up. Advanced medical-grade sensors read the body well, but they use too much power for a ring. KavAI is a curiosity model: it learns the signals your body sends, and only when something surprises it does it wake the right sensor to look closer. That is how one ring carries all of them inside a wearable's power budget.</p>
 <div class="fcases">
 <div class="fcase"><p class="ft">One low-power sensor</p><p class="fd">What rings and watches do today</p>
@@ -319,7 +319,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <ul><li class="ok">Laser and ultrasound: the accurate sensing is there</li><li class="no">No power budget in a wearable: 37.5 mW drains the battery in about an hour</li></ul></div>
 <div class="fcase win"><p class="ft">KavAI: medical-grade sensors, one model</p><p class="fd">Each sensor wakes only when it is needed</p>
 <div class="fbat"><span class="cell"><span class="fill" style="width:92%"></span></span><b>6.75 days</b></div>
-<ul><li class="ok">Works on power: 6.75 days at ring size 9</li><li class="ok">Works on the reading: ± 7.4 to 7.6 mmHg in simulation, inside the pass mark</li></ul></div>
+<ul><li class="ok">Works on power: 6.75 days at ring size 9, at three precise readings a day</li><li class="ok">Works on the reading: ± 7.4 to 7.6 mmHg in simulation, after six cuff readings in the first week</li></ul></div>
 </div>
 <p class="fn"><strong>Blood pressure first.</strong> The same model can take in more sensors and more vital signs, such as heart rhythm, oxygen, temperature and artery health, because a sensor costs power only in the moments it is used. That is how it can learn what is normal for you and flag when something is going wrong.</p>
 </div>
@@ -356,7 +356,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 </div></section>
 <section class="two"><div><h2>What the model settles</h2><ul class="facts">
 <li><strong>It fits at ring sizes 9 to 13.</strong> At sizes 6 to 8 the two palm-side islands are up to 1.5 mm too long for the space between the core and the side tiles.</li>
-<li><strong>The battery is the tightest volume.</strong> Two arcs, each 12.2 x 5.5 x 1.4 mm at size 10, hold 85 mWh at 450 Wh/L. This model shows the 8.0 mm study. Revision D widens the shell to 8.6 mm and its cell gives 37.9 mWh usable at size 9 when aged, which is what the battery figure uses. Vendor quotes confirm it.</li>
+<li><strong>The battery is the tightest volume.</strong> Two arcs, each 12.2 x 5.5 x 1.4 mm at size 10, hold 85 mWh at 450 Wh/L. This model shows the 8.0 mm study. Revision D widens the shell to 8.6 mm and its cell gives 37.9 mWh usable at size 9 when aged, which is what the battery figure uses. Vendor quotes will confirm it.</li>
 <li><strong>The charging coil faces the finger side</strong>, on the inner face of the battery. Titanium blocks the charging field, so the charger has to be a post that goes through the ring.</li>
 <li><strong>Sector 1 sits 13 degrees off the palm centre</strong>, because the core is two halves and the sensors are in one of them.</li>
 <li><strong>Not modelled:</strong> potting, the weld or bond of the shell, solder joints, and the bend of the flex at each rigid part.</li>
@@ -365,6 +365,24 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 
 <div class="part" id="why"><div class="ph"><p class="eyebrow">Part 2</p><h2>Why this design</h2>
 <p>Optical wearables estimate blood pressure from light and drift back toward their last cuff reading. Fixing that takes sensors that see the artery, and those are expensive to run.</p></div>
+<section class="tok"><p class="eyebrow">The physics that drives the design</p><h2>Fewer tokens, each one worth more.</h2>
+<p class="lede">A token here is one costly look at the body: a laser or ultrasound reading. Today's AI wants every token it can get, and a wearable cannot pay for them. KavAI, the curiosity model, asks for a token only when it expects to learn something.</p>
+<div class="tokgrid">
+<figure><figcaption><b>1 · Learns as much with 10x fewer tokens</b></figcaption>
+<svg viewBox="0 0 320 190" role="img" aria-label="Learning against tokens used: KavAI reaches the same learning as today's AI with ten times fewer tokens"><line x1="26" y1="10" x2="26" y2="166" stroke="var(--muted)"/><line x1="26" y1="166" x2="310" y2="166" stroke="var(--muted)"/>
+<path d="M26 166 C34 70 110 44 300 30" fill="none" stroke="var(--est)" stroke-width="3"/><path d="M26 166 C60 110 150 92 300 84" fill="none" stroke="var(--muted)" stroke-width="2.5"/>
+<line x1="66" y1="86" x2="280" y2="86" stroke="var(--est)" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="64" cy="86" r="5" fill="var(--est)"/><circle cx="282" cy="86" r="5" fill="var(--muted)"/>
+<text x="166" y="78" text-anchor="middle" font-size="12" font-weight="600" fill="var(--est)">10x fewer</text><text x="250" y="24" font-size="12" font-weight="600" fill="var(--est)">KavAI</text><text x="226" y="108" font-size="12" fill="var(--muted)">Today's AI</text>
+<text x="30" y="20" font-size="10.5" fill="var(--muted)">Learning</text><text x="310" y="182" text-anchor="end" font-size="10.5" fill="var(--muted)">Tokens used</text></svg>
+<p class="note">KavAI's own figure, from its tokenomics work. It is the claim this ring is built to show, not a result of the ring simulation.</p></figure>
+<figure><figcaption><b>2 · And stays under the ring's limit</b> (each sensor if left always on)</figcaption>
+<svg viewBox="0 0 320 190" role="img" aria-label="Average power against the ring's limit: KavAI 0.234 milliwatts, limit 0.527, laser always on 13.5, ultrasound always on 19.4"><line x1="14" y1="166" x2="310" y2="166" stroke="var(--muted)"/>
+<rect x="34" y="140" width="62" height="26" fill="var(--est)"/><rect x="130" y="34" width="62" height="132" fill="var(--muted)"/><rect x="226" y="20" width="62" height="146" fill="var(--muted)"/>
+<line x1="14" y1="108" x2="310" y2="108" stroke="var(--ink)" stroke-width="2"/><text x="16" y="101" font-size="11" font-weight="600" fill="var(--ink)">Limit: 0.527 mW (3 days)</text>
+<text x="65" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="var(--est)">0.234 mW</text><text x="161" y="28" text-anchor="middle" font-size="12" font-weight="600">13.5 mW</text><text x="257" y="14" text-anchor="middle" font-size="12" font-weight="600">19.4 mW</text>
+<text x="65" y="181" text-anchor="middle" font-size="11" font-weight="600" fill="var(--est)">KavAI</text><text x="161" y="181" text-anchor="middle" font-size="11" fill="var(--muted)">Laser on</text><text x="257" y="181" text-anchor="middle" font-size="11" fill="var(--muted)">Ultrasound on</text></svg>
+<p class="note">Revision D power model, ring size 9, aged cell. Bars are not to scale: always-on laser is 26 times over the limit and always-on ultrasound 37 times. KavAI's schedule uses 44% of it.</p></figure>
+</div></section>
 <section><h2>The hard part is not the sensors. It is the power budget, and KavAI decides when to spend it.</h2>
 <p class="lede">PPG alone is cheap, but its result is not acceptable. The laser and ultrasound are accurate but cost 10 to 50 times more power. The KavAI model runs PPG all the time and switches the costly sensors on only when they are needed. Power figures are from the per-component power model, ahead of bench measurement.</p><div class="bars"><div class="brow"><div class="bl">PPG only, one sector: low power, low accuracy</div><div class="bt"><i style="width:1.3%;background:var(--ppg)"></i></div><div class="bv">0.5 mW<span>this is the power if only PPG is used, but the result is not acceptable: it sees a change, it cannot give a trusted reading</span></div></div><div class="brow"><div class="bl">PPG only, all four sectors</div><div class="bt"><i style="width:5.1%;background:var(--ppg)"></i></div><div class="bv">1.95 mW<span>still PPG alone. Result not acceptable: ± 17.3 mmHg against a limit of 8</span></div></div><div class="brow"><div class="bl">Add the laser, quick look</div><div class="bt"><i style="width:12.3%;background:var(--spk)"></i></div><div class="bv">4.7 mW<span>checks blood flow to see if the change is real</span></div></div><div class="brow"><div class="bl">Laser at full resolution: the accurate reading</div><div class="bt"><i style="width:37.9%;background:var(--spk)"></i></div><div class="bv">14.5 mW<span>used for seconds at a time, when a reading is needed</span></div></div><div class="brow"><div class="bl">Add ultrasound: direct look at the artery</div><div class="bt"><i style="width:65.4%;background:var(--us)"></i></div><div class="bv">25 mW<span>highest power, used rarely to confirm</span></div></div><div class="brow"><div class="bl">All three sensors on, all the time</div><div class="bt"><i style="width:98.0%;background:var(--muted)"></i></div><div class="bv">37.5 mW<span>power not acceptable: battery empty in about 1 hour</span></div></div><div class="brow"><div class="bl">What the KavAI model actually spends</div><div class="bt"><i style="width:3.3%;background:var(--est)"></i></div><div class="bv">1.28 mW<span>acceptable result, ± 7.7 mmHg against a limit of 8, at close to PPG power</span></div></div></div>
 <h3 style="font-family:var(--display);font-size:16px;margin:22px 0 4px">The result each choice gives</h3><p class="lede">Systolic error spread in simulation. Shorter is better, and the line is the limit for an acceptable, reliable reading.</p><div class="bars"><div class="brow"><div class="bl">PPG only</div><div class="bt"><i style="width:86.5%;background:var(--ppg)"></i><b style="left:40.0%"></b></div><div class="bv">17.3 mmHg<span>1.95 mW · not acceptable</span></div></div><div class="brow"><div class="bl">All three sensors on, all the time</div><div class="bt"><i style="width:45.0%;background:var(--muted)"></i><b style="left:40.0%"></b></div><div class="bv">9 mmHg<span>37.5 mW · not acceptable, and the battery lasts about an hour</span></div></div><div class="brow"><div class="bl">KavAI model choosing the sensors</div><div class="bt"><i style="width:38.5%;background:var(--est)"></i><b style="left:40.0%"></b></div><div class="bv">7.7 mmHg<span>1.28 mW · acceptable and reliable</span></div></div><p class="bcap"><b></b> Acceptable, reliable result: an error spread of 8 mmHg or less (the ISO 81060-2 limit). Bars that end left of the line are acceptable.</p></div>
@@ -382,7 +400,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <div class="pillar"><p class="k">1 · Power</p><h3>KavAI spends energy only on questions</h3><p>1.28 mW for −1.0 ± 7.7 mmHg. A fixed timer with the same energy gets −1.3 ± 8.5, outside the ISO limit.</p><p class="gap">Next: widen the 0.58 mmHg lead. Today it runs a scheduled baseline plus event-triggered checks, with costly readings 12% more frequent when pressure is moving.</p></div>
 <div class="pillar"><p class="k">2 · Anomaly calling</p><h3>KavAI names what changed</h3><p>The firmware's sequential tests name device artifacts (band shift, temperature, poor contact) 99 to 100% of the time. Night-time hypertension is caught 86% of the time.</p><p class="gap">Next: sudden 20 mmHg rises are caught 43% of the time (46% for a timer) with about 8 false alarms a day. Change detection tuned on bench data is the main work item; clinical alerts follow its validation.</p></div>
 <div class="pillar"><p class="k">3 · Honest confidence</p><h3>KavAI knows what it doesn't know</h3><p>Every reading carries a range. After calibration the 95% range holds the truth 94.9% of the time. If the reasoning layer fails, a reflex layer takes over and labels its output.</p><p class="gap">Next: per-wearer ranges. For the hardest 5% of wearers the range holds 77% today.</p></div>
-<div class="pillar"><p class="k">4 · Learning</p><h3>KavAI learns each wearer</h3><p>Every costly reading is logged with its reason and its energy. That log is the training set and the regulatory record at once. A month later the ring still reads within the same error with no cuff.</p><p class="gap">Next: move the per-wearer cuff update from simulation into firmware. The design reduces cuff calibration; it does not remove it.</p></div>
+<div class="pillar"><p class="k">4 · Learning</p><h3>KavAI learns each wearer</h3><p>Every costly reading is logged with its reason and its energy. That log is the training set and the regulatory record at once. The revision D figures use at least six cuff readings in the first week.</p><p class="gap">Next: move the per-wearer cuff update from simulation into firmware. The design reduces cuff calibration; it does not remove it.</p></div>
 </div></section></div>
 
 <div class="part" id="how"><div class="ph"><p class="eyebrow">Part 3</p><h2>How it works</h2>
@@ -418,7 +436,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <div class="tile"><p class="k">Circuit, revision D</p><p class="v">416 parts</p><p class="u">11 schematic sheets; the KiCad netlist matches the design source</p></div>
 <div class="tile"><p class="k">Board layout</p><p class="v">0 errors</p><p class="u">KiCad design-rule check at sizes US 9 to 13, every net routed, on the 7.0 mm board</p></div>
 <div class="tile"><p class="k">Custom silicon</p><p class="v">3 chips</p><p class="u">speckle imager, ultrasound tile front end and receiver, plus the transducer, specified for imec</p></div>
-<div class="tile"><p class="k">Bluetooth</p><p class="v">+8 dBm</p><p class="u">transmit power, with the antenna match set for the 8.6 mm shell. Confirmed on the first worn rings</p></div>
+<div class="tile"><p class="k">Bluetooth</p><p class="v">+8 dBm</p><p class="u">transmit power, with the antenna match set for the 8.6 mm shell. To be confirmed on the first worn rings</p></div>
 </div></section>
 <section><h2>Power tree</h2>
 <p class="lede">One always-on 1.8 V rail keeps the watch level at about half a milliwatt. The 1.2 V, 3.0 V, 4.3 V, 2.8 V and 24 V rails are off until the world model escalates. Laser, LED, ultrasound and 24 V rails each have a shunt read by the ADC while on, so the energy of each action is metered.</p>
@@ -428,7 +446,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <section><h2>Path to hardware</h2><ul class="facts">
 <li><strong>Bench rig first.</strong> It measures the speckle, PPG and ultrasound coupling the accuracy figures assume. The laser limit resistor is set from the measured curve of the actual laser before it is powered.</li>
 <li><strong>Then the revision D ring boards.</strong> The layout is released for sizes US 9 to 13. Antenna match and charge time are confirmed on the first assembled rings.</li>
-<li><strong>imec builds the custom chips and the transducer</strong> from the specifications in the project files.</li>
+<li><strong>imec reviews and accepts the chip and transducer specifications</strong> in the project files, then builds them. No commitment is recorded yet.</li>
 </ul></section></div>
 
 <div class="part" id="phone-app"><div class="ph"><p class="eyebrow">Part 6</p><h2>Phone app demo</h2>
@@ -512,10 +530,10 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <p>What the design assumes, and the steps from here to a working prototype.</p></div>
 <section class="two">
 <div><h2>Assumptions to confirm</h2><ul class="facts">
-<li><strong>Speckle signal strength of 0.75.</strong> The accuracy figures depend on it. The bench rig measures it on 24 volunteers.</li>
+<li><strong>Speckle signal strength of 0.75 or more, and how much the speckle map differs between wearers.</strong> The accuracy figures depend on both. The bench rig measures them on 24 volunteers.</li>
 <li><strong>Power per sensing level.</strong> From a per-component model built on datasheet values. The first boards meter each rail.</li>
 <li><strong>Transducer output and sensitivity at 12 MHz.</strong> The ultrasound link budget uses imec's figures once measured.</li>
-<li><strong>The curved cell.</strong> 37.9 mWh usable at size US 9 when aged, charged to 4.45 V. Confirmed with two vendor quotes.</li>
+<li><strong>The curved cell.</strong> 37.9 mWh usable at size US 9 when aged, charged to 4.45 V. To be confirmed by vendor quotes.</li>
 <li><strong>Cuff readings in week one.</strong> The spot-reading accuracy figure uses at least six.</li>
 
 </ul></div>
@@ -534,7 +552,8 @@ Four wiring corrections found while drawing the KiCad version are in revision D.
 The pass marks are fixed before any data and decide whether the ring keeps each sensor. The design is complete; building it is the next step.</p>
 <p class="more">Bench rig page · <code>bp-rig/</code></p></div><div class="card"><p class="k">Walkthrough video</p><p class="v">20 minutes</p>
 <p>A narrated walkthrough of how the ring and wristband were designed, with captions. It uses the corrected numbers from after the expert review.</p>
-<p class="more"><code>bp-ring/video/bp_walkthrough.mp4</code></p></div></div></section></div>
+<p class="more"><code>bp-ring/video/bp_walkthrough.mp4</code></p></div></div></section>
+</div>
 
 <div class="part" id="file-list"><div class="ph"><p class="eyebrow">Part 8</p><h2>Files</h2>
 <p>The detail lives in the project files under <code>bp-ring/</code>, <code>bp-audit/</code> and <code>bp-rig/</code>. The design document, with the market context at its top, is a separate document: design document.</p></div>
