@@ -178,6 +178,11 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 
 .film[data-s="play"] .fs,.film[data-s="play"] .fn,.film[data-s="play"] .fimp{opacity:0} .film .fs,.film .fn,.film .fimp{transition:opacity 1.2s ease 1.2s} .film[data-s="play"] .fimp{order:7}
 .film .tc.imp .num{display:block;font-size:clamp(54px,13vw,132px);line-height:1;letter-spacing:-.03em;color:#ff6b5e;margin-bottom:10px} .film .tc.imp{font-size:clamp(20px,3.4vw,36px);line-height:1.2}
+.film .tc{text-transform:uppercase;font-weight:700;letter-spacing:.015em;z-index:1} .film .tc .kv,.film .tc .kl,.film .tc .km,.film .tc.imp{text-transform:none} .film .tc.imp{letter-spacing:0}
+.film .tz{border-top:clamp(12px,2.6vw,30px) solid #000;border-bottom:clamp(12px,2.6vw,30px) solid #000;background-color:#070c0f;border-radius:6px}
+.film .tc .km{display:block;font-size:clamp(20px,3.3vw,38px);line-height:1.15;color:#fff;margin-top:20px;font-weight:600} .film .tc .km b{color:#ff8c42;font-weight:700} .film .tz[data-s="end"] .km{animation:kline 1.2s ease 3.6s both}
+.film .tz{position:relative} .film .tring{position:absolute;left:50%%;top:50%%;width:min(96%%,860px);height:88%%;margin:0;translate:-50%% -50%%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 18px rgba(255,140,66,.8))} .film .tring circle{fill:none;stroke:#ff8c42;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:center}
+.film .tz:not([data-i]) .tring,.film .tz[data-s="end"] .tring{opacity:.5} .film .tz[data-s="end"] .tring{animation:tfade 1s ease .5s both} @keyframes tfade{from{opacity:0}to{opacity:.5}} .film .tz[data-s="end"] .tring circle{animation:tdraw 2.6s ease .5s both} @keyframes tdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 .film .tc .src{display:block;font:500 11.5px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#7f9099;margin-top:16px}
 .film .fimp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 4px} .film .fimp div{border-top:2px solid #ff6b5e;padding-top:8px;min-width:0}
 .film .fimp b{display:block;font-family:var(--display,inherit);font-size:clamp(19px,3vw,32px);color:#fff;line-height:1.1} .film .fimp span{display:block;font-size:13px;line-height:1.3;color:#b9c6cc;margin-top:3px}
@@ -192,7 +197,7 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 .film .treplay{display:block;margin:0 auto;font:500 12.5px var(--mono,monospace);color:#b9c6cc;background:none;border:1px solid #33454e;border-radius:999px;padding:5px 14px;cursor:pointer} .film .treplay:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
 .film .treplay[hidden]{display:none} .film li,.film .fbat b{font-family:var(--body,system-ui)} .film .fbat b{font-family:var(--display,inherit)}
 .film .fs{text-align:center;margin-left:auto;margin-right:auto}
-@media (prefers-reduced-motion:reduce){.film .tz{animation:none} .film .tc,.film .fs,.film .fn{transition:none} .film .fcase.in{animation:none} .film .ke,.film .kv,.film .kl,.film .tz::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.film .tz{animation:none} .film .tc,.film .fs,.film .fn{transition:none} .film .fcase.in{animation:none} .film .ke,.film .kv,.film .kl,.film .km,.film .tring,.film .tring circle,.film .tz::after{animation:none!important}}
 .film .fs{font-size:clamp(15px,1.6vw,17.5px);line-height:1.5;color:#b9c6cc;max-width:62ch;margin-top:14px}
 .film .fcases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px;align-content:start}
 .film .fcase{background:#131f25;border:1.5px solid #2a3b44;border-radius:12px;padding:16px;min-width:0}
@@ -292,17 +297,18 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <header id="overview">
 <div class="film">
 <div class="tz" aria-label="Teaser">
-<p class="tc imp"><span class="num">1.4 billion</span>people live with high blood pressure.<span class="src">WHO Global Hypertension Report 2025</span></p>
-<p class="tc imp"><span class="num">10 million+</span>deaths a year are linked to it.<br>About 600 million do not know they have it.<span class="src">WHO Global Hypertension Report 2025</span></p>
-<p class="tc">Their care rests on a number that is <em>noisy</em>.<br>It changes from minute to minute.</p>
+<p class="tc">Right now, your body is sending signals.<br><em>No one is listening.</em></p>
+<p class="tc imp"><span class="num">1.4 billion</span>people have high blood pressure.<span class="src">WHO Global Hypertension Report 2025</span></p>
+<p class="tc imp"><span class="num">10 million+</span>deaths a year are linked to it.<br>About 600 million don't know they have it.<span class="src">WHO Global Hypertension Report 2025</span></p>
+<p class="tc">The only way to know? <em>A cuff.</em><br>One squeeze. One noisy number.</p>
 <p class="tc">One sensor.<br><em>No confidence.</em></p>
 <p class="tc">Advanced medical-grade sensors.<br><em>No battery.</em> It drains.</p>
 <p class="tc">What to do now?</p>
-<p class="tc end"><span class="kv">KavAI</span><span class="kl">One ring. Many sensors.<br>This was never possible in a machine's power budget.</span><span class="ke">A new era of intelligent sensing for human health</span></p>
+<p class="tc end"><span class="kv">KavAI</span><span class="kl">No cuff. Many sensors. One ring.<br>This was never possible in a machine's power budget.</span><span class="ke">A new era of intelligent sensing for human health</span><span class="km">Your body is sending signals. <b>Now we can listen.</b></span></p>
 </div>
 <button type="button" class="treplay" hidden>Replay</button>
 <div class="fimp"><div><b>1.4 billion</b><span>adults live with high blood pressure</span></div><div><b>600 million</b><span>do not know they have it</span></div><div><b>10 million+</b><span>deaths a year are linked to it</span></div><p>Source: WHO Global Hypertension Report 2025. Blood pressure changes from minute to minute, so one reading is a noisy basis for care.</p></div>
-<p class="fs">Advanced medical-grade sensors read your body well, but they use too much power for a ring. The KavAI model learns the signals of your body and switches each sensor on only when it is needed, so one ring can carry all of them.</p>
+<p class="fs">No cuff to wear: nothing inflates on your arm, and a few cuff readings in the first week set the ring up. Advanced medical-grade sensors read the body well, but they use too much power for a ring. The KavAI model learns the signals your body sends and wakes each sensor only when it is needed, so one ring can carry all of them.</p>
 <div class="fcases">
 <div class="fcase"><p class="ft">One low-power sensor</p><p class="fd">What rings and watches do today</p>
 <div class="fbat"><span class="cell"><span class="fill" style="width:92%"></span></span><b>days</b></div>
@@ -737,14 +743,14 @@ document.querySelectorAll('.sheet').forEach(function (f) {
 <script>
 (function () {
   var tz = document.querySelector('.film .tz'); if (!tz) return;
-  var btn = document.querySelector('.film .treplay'), dur = [0, 6500, 7500, 7000, 8000, 8500, 6500], END = 7, tcs = tz.querySelectorAll('.tc'), film = tz.parentNode, timer;
+  var btn = document.querySelector('.film .treplay'), dur = [0, 7000, 6500, 7500, 7500, 8000, 8500, 6500], END = 8, tcs = tz.querySelectorAll('.tc'), film = tz.parentNode, timer;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cs = film.querySelectorAll('.fcase'), box = film.querySelector('.fcases');
   function scene(i) {   // one scenario at a time, full width; both failures side by side on the question; then KavAI full width above them
-    var show = i < 4 ? [] : i === 4 ? [0] : i === 5 ? [1] : i === 6 ? [0, 1] : [0, 1, 2];
+    var show = i < 5 ? [] : i === 5 ? [0] : i === 6 ? [1] : i === 7 ? [0, 1] : [0, 1, 2];
     cs.forEach(function (c, k) { var on = show.indexOf(k) >= 0, was = !c.classList.contains('hide');
-      c.classList.toggle('hide', !on); c.classList.toggle('big', i < 6 && on && k < 2); c.classList.toggle('dim', i === 6);
-      if (on && (!was || i < 6 || (i === END && k === 2))) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } });
+      c.classList.toggle('hide', !on); c.classList.toggle('big', i < 7 && on && k < 2); c.classList.toggle('dim', i === 7);
+      if (on && (!was || i < 7 || (i === END && k === 2))) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } });
   }
   function step(i) { var st = i < END ? 'play' : 'end'; tz.setAttribute('data-i', i); tz.setAttribute('data-s', st); film.setAttribute('data-s', st); tcs.forEach(function (t, k) { t.classList.toggle('on', k === i - 1); }); scene(i); if (i < END) timer = setTimeout(function () { step(i + 1); }, dur[i]); else btn.hidden = false; }
   function play() { clearTimeout(timer); btn.hidden = true; box.style.minHeight = box.offsetHeight + 'px'; step(1); }
