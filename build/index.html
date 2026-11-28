@@ -71,6 +71,9 @@ button[aria-pressed="false"]{opacity:.45}
 .layers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .layers button{font-size:11.5px;padding:3px 8px;display:inline-flex;align-items:center;gap:6px}
 .layers button i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.placing{font-family:var(--f-mono);font-size:13px;color:var(--muted);min-height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.placing b{color:var(--copper);font-weight:600}
+.speed{font-size:12px;padding:5px 8px}
 .tip{position:absolute;pointer-events:none;background:rgba(10,14,15,.92);color:#E8ECEA;font-family:var(--f-mono);font-size:12px;padding:6px 8px;border-radius:4px;border:1px solid #2A3538;white-space:nowrap;transform:translate(10px,10px)}
 .zoombox{position:absolute;right:8px;top:8px;display:flex;gap:4px}
 .zoombox button{background:rgba(12,17,18,.85);color:#DDE3E1;border-color:#2B3639;padding:3px 9px}
@@ -150,9 +153,10 @@ footer code{font-family:var(--f-mono);font-size:12px}
 <!-- STAGE 2 -->
 <section class="stage" id="board">
   <div class="stage-head"><span class="no">Stage 2</span><h2>The circuit board: place every part, then connect them</h2>
-  <p>The whole circuit sits on one strip of flexible circuit board, 59.67 mm long and 7 mm wide, that later bends into the ring. Rigid sections hold the parts; thin flexible sections between them act as hinges. The strip is shown in two rows. First every part is placed, then every connection is drawn in copper, then an automatic check confirms nothing is missing or too close. The copper is drawn grouped by type so each kind is easy to follow; the routing software itself routes all connections together, in repeated passes.<span id="softnote"> Use + and − to zoom in on any area.</span></p></div>
+  <p>The whole circuit sits on one strip of flexible circuit board, 59.67 mm long and 7 mm wide, that later bends into the ring. Rigid sections hold the parts; thin flexible sections between them act as hinges. The strip is shown in two rows. First every part is placed, then every connection is drawn in copper, then an automatic check confirms nothing is missing or too close. As each part goes on, its name appears under the board. The buttons under the board turn each copper layer on or off, and Speed slows the animation down. The copper is drawn grouped by type so each kind is easy to follow; the routing software itself routes all connections together, in repeated passes.<span id="softnote"> Use + and − to zoom in on any area.</span></p></div>
   <div class="player" id="brdP">
     <div class="viewer dark" id="brd"><canvas id="brdC"></canvas><div class="zoombox"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit">Fit</button></div><div class="tip" id="tip" hidden></div><div class="loading" id="brdL">Loading board…</div></div>
+    <div class="placing" id="placing" aria-live="polite"></div>
     <div class="layers" id="layers"></div>
   </div>
 </section>
@@ -197,14 +201,14 @@ const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 /* ---------- generic step player ---------- */
 function Player(root, steps, render, o={}){
   const ctr=document.createElement('div'); ctr.className='controls';
-  ctr.innerHTML='<button type="button" class="primary" data-a="play">Play</button><button type="button" data-a="prev" aria-label="Previous step">‹ Prev</button><button type="button" data-a="next" aria-label="Next step">Next ›</button><button type="button" data-a="restart">Restart</button><div class="bar"><i></i></div><span class="stepcount"></span>';
+  ctr.innerHTML='<button type="button" class="primary" data-a="play">Play</button><button type="button" data-a="prev" aria-label="Previous step">‹ Prev</button><button type="button" data-a="next" aria-label="Next step">Next ›</button><button type="button" data-a="restart">Restart</button><button type="button" class="speed" data-a="speed" title="Playback speed">Speed: normal</button><div class="bar"><i></i></div><span class="stepcount"></span>';
   const rail=document.createElement('div'); rail.className='rail'; rail.setAttribute('role','list');
   const note=document.createElement('div'); note.className='note';
   note.innerHTML='<div><h3></h3><p></p><div class="src"></div></div><dl></dl>';
   root.append(ctr, rail, note);
   steps.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' · '+s.short;b.onclick=()=>go(i,true);rail.append(b);});
   const pb=ctr.querySelector('[data-a=play]'), barI=ctr.querySelector('.bar i'), cnt=ctr.querySelector('.stepcount');
-  let i=o.start??steps.length-1, t=1, playing=false, last=0, hold=0;
+  let i=o.start??steps.length-1, t=1, playing=false, last=0, hold=0, sp=1; const SPN=[['normal',1],['slow',0.55],['fast',1.7]]; let spk=0;
   function setNote(){
     const s=steps[i]; note.querySelector('h3').textContent=s.title; note.querySelector('p').innerHTML=s.body;
     note.querySelector('.src').textContent=s.src?('Source: '+s.src):'';
@@ -218,13 +222,13 @@ function Player(root, steps, render, o={}){
   function tick(ts){
     if(!playing) return;
     const dt=last?Math.min(0.05,(ts-last)/1000):0; last=ts;
-    if(t<1){ t+=dt/(steps[i].dur||3); if(t>=1){t=1;} draw(); }
-    else { hold+=dt; if(hold>(o.hold??1.6)){ if(i<steps.length-1){ i++; t=0; hold=0; setNote(); draw(); } else { playing=false; pb.textContent='Play'; } } }
+    if(t<1){ t+=dt*sp/(1.4*(steps[i].dur||3)); if(t>=1){t=1;} draw(); }
+    else { hold+=dt*sp; if(hold>(o.hold??2.6)){ if(i<steps.length-1){ i++; t=0; hold=0; setNote(); draw(); } else { playing=false; pb.textContent='Play'; } } }
     requestAnimationFrame(tick);
   }
   function play(){ if(playing){playing=false;pb.textContent='Play';return;} if(i===steps.length-1&&t>=1){i=0;t=0;setNote();} playing=true; pb.textContent='Pause'; last=0; root.dataset.seen=1; requestAnimationFrame(tick); }
   ctr.onclick=e=>{const a=e.target.dataset.a; if(!a) return;
-    if(a==='play') play(); else if(a==='prev') go(i-1,true); else if(a==='next') go(i+1,true); else if(a==='restart'){ i=0;t=0;setNote();draw(); if(!playing) play(); }};
+    if(a==='play') play(); else if(a==='prev') go(i-1,true); else if(a==='next') go(i+1,true); else if(a==='speed'){ spk=(spk+1)%3; sp=SPN[spk][1]; e.target.textContent='Speed: '+SPN[spk][0]; } else if(a==='restart'){ i=0;t=0;setNote();draw(); if(!playing) play(); }};
   setNote(); draw();
   return {redraw:draw, state:()=>({i,t})};
 }
@@ -329,7 +333,7 @@ function Player(root, steps, render, o={}){
 /* ================= STAGE 2: board ================= */
 let BOARD=null, boardDrawFinal=null;
 const LAYC=['#E5533F','#D1A82E','#43B581','#4DA3EA','#AE7BE0','#E88AB4','#8FD14F','#3F7CF7'];
-const LAYN=['F','In1','In2','In3','In4','In5','In6','B'];
+const LAYN=['Top','Inner 1','Inner 2','Inner 3','Inner 4','Inner 5','Inner 6','Bottom'];
 const GRPC=['#C966F2','#3E8EF7','#9AAFBA','#F25F5C','#3CC48A','#F2A23A'];
 const GRPN=['Sensors','Ultrasound','Main MCU','Safety','Laser + PPG','Power'];
 const CLSN=['power','ultrasound','laser/optics','safety','RF','digital','ground'];
@@ -356,7 +360,7 @@ const brdSteps=[
   const tip=document.getElementById('tip');
   const vis=[1,1,1,1,1,1,1,1]; let showPour=1;
   const lay=document.getElementById('layers');
-  lay.innerHTML='<span>Layers</span>'+LAYN.map((n,k)=>`<button type="button" data-l="${k}" aria-pressed="true"><i style="background:${LAYC[k]}"></i>${n}</button>`).join('')+'<button type="button" data-l="p" aria-pressed="true">Pours</button><button type="button" data-l="solo">Top only</button><button type="button" data-l="all">All</button>';
+  lay.innerHTML='<span>Copper layers (tap to turn on or off)</span>'+LAYN.map((n,k)=>`<button type="button" data-l="${k}" aria-pressed="true"><i style="background:${LAYC[k]}"></i>${n}</button>`).join('')+'<button type="button" data-l="p" aria-pressed="true">Ground fill</button><button type="button" data-l="solo">Top only</button><button type="button" data-l="all">All</button>';
   let P=null, cur={i:brdSteps.length-1,t:1}, Z={z:1,x:0,y:0}, L={};
   lay.onclick=e=>{const b=e.target.closest('button'); if(!b) return; const l=b.dataset.l;
     if(l==='p'){showPour^=1;} else if(l==='solo'){vis.fill(0);vis[0]=1;} else if(l==='all'){vis.fill(1);showPour=1;} else {vis[+l]^=1;}
@@ -368,6 +372,45 @@ const brdSteps=[
     cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.width=w+'px'; cv.style.height=h+'px';
     L={w,h,s,dpr,rows:[{x0:0,x1:3388,ox:pad,oy:top},{x0:3388,x1:5967,ox:pad,oy:top+rh+gap+top}]};
   }
+
+  const LABRE=/^(U\d|X\d|Y\d|J1|SH1|D4\d|D5\d|D6\d)/;
+  function plainName(ref,val){ const v=val||'', n=ref.replace(/\D+/g,'').slice(-1);
+    if(/^D4\d/.test(ref)) return 'Laser, sensor site '+n;
+    if(/^D5\d/.test(ref)) return 'Pulse LED, sensor site '+n;
+    if(/^D6\d/.test(ref)) return 'Light detector, sensor site '+n;
+    if(/^X\d/.test(ref)) return 'Ultrasound transducer, site '+n;
+    if(/speckle imager/.test(v)) return 'Speckle camera, sensor site '+n;
+    if(/tile front end/.test(v)) return 'Ultrasound driver chip';
+    if(/ultrasound receiver/.test(v)) return 'Ultrasound receiver';
+    if(/nRF54/.test(v)) return 'Main processor with Bluetooth';
+    if(/STM32/.test(v)) return 'Safety processor';
+    if(/NOR/.test(v)) return 'Memory (8 MB)';
+    if(/TMP117/.test(v)) return 'Skin temperature sensor';
+    if(/BMI270/.test(v)) return 'Motion sensor';
+    if(/IQS227/.test(v)) return 'Skin-contact sensor';
+    if(/kHz|MHz/.test(v)) return 'Clock crystal';
+    if(/TCA6408/.test(v)) return 'Extra control pins';
+    if(/shell feed/.test(v)) return 'Antenna tab to the titanium shell';
+    if(/debug/.test(v)) return 'Test pads';
+    if(/MAX86171/.test(v)) return 'Pulse (PPG) measuring chip';
+    if(/BQ25155/.test(v)) return 'Battery charger';
+    if(/MAX17260/.test(v)) return 'Battery fuel gauge';
+    if(/TPS3839/.test(v)) return 'Battery voltage monitor';
+    if(/hot|cold/.test(v)) return 'Battery temperature watchdog';
+    if(/OV detune/.test(v)) return 'Over-voltage guard for charging';
+    if(/24V/.test(v)) return '24 V supply for ultrasound';
+    let m=v.match(/TPS6\d+\s*([\d.]+)\s*V/)||v.match(/TPS7A\d+\s*([\d.]+)\s*V/); if(m) return m[1]+' V power supply';
+    if(/TPS22916/.test(v)) return 'Power switch'+(/laser/.test(v)?' for the laser':'');
+    if(/INA186/.test(v)) return 'Current monitor';
+    if(/TLV70[13]1/.test(v)) return 'Safety trip detector';
+    if(/DAC53401/.test(v)) return /MPD/.test(v)?'Laser safety limit setting':'Laser current setting';
+    if(/TLV9001/.test(v)) return 'Laser current control';
+    if(/LM4041/.test(v)) return 'Voltage reference';
+    if(/TMUX1104/.test(v)) return 'Signal switch';
+    if(/G74/.test(v)) return 'Safety latch';
+    if(/G123/.test(v)) return 'Safety timer';
+    if(/^74/.test(v)) return 'Safety logic gate';
+    return v; }
   function prep(b){
     BOARD=b;
     const segBy=[[],[],[],[],[],[],[]]; b.segs.forEach(s=>segBy[s[6]].push(s));
@@ -377,15 +420,19 @@ const brdSteps=[
     const placeStep={}; brdSteps.forEach((s,k)=>{ if(s.k==='place') placeStep[s.g]=k; });
     const parts=b.fps.map(f=>{ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; f[6].forEach(p=>{const hw=(p[4]%180===90?p[3]:p[2])/2, hh=(p[4]%180===90?p[2]:p[3])/2; x0=Math.min(x0,p[0]-hw);x1=Math.max(x1,p[0]+hw);y0=Math.min(y0,p[1]-hh);y1=Math.max(y1,p[1]+hh);});
       if(!f[6].length){x0=f[4]-20;x1=f[4]+20;y0=f[5]-20;y1=f[5]+20;}
-      return {ref:f[0],val:f[1],g:f[2],side:f[3],x:f[4],y:f[5],pads:f[6],bb:[x0-6,y0-6,x1+6,y1+6]}; });
+      return {ref:f[0],val:f[1],g:f[2],side:f[3],x:f[4],y:f[5],pads:f[6],bb:[x0-6,y0-6,x1+6,y1+6],lab:LABRE.test(f[0]),name:plainName(f[0],f[1])}; });
     const byG=[[],[],[],[],[],[]]; parts.forEach(p=>byG[p.g].push(p));
+    // placement order: the named parts one at a time, left to right, then their small resistors and capacitors
+    byG.forEach(arr=>{ arr.sort((a,b)=>(b.lab-a.lab)||(a.x-b.x)); const nC=arr.filter(p=>p.lab).length, nP=arr.length-nC, cEnd=nP?0.78:0.95;
+      arr.forEach((p,k)=>{ if(p.lab){ p.t0=k*cEnd/nC; p.tw=cEnd/nC*0.7; } else { const m=k-nC; p.t0=cEnd+m/Math.max(1,nP)*(0.97-cEnd); p.tw=0.04; } });
+      arr.nC=nC; });
     // Path2D per (layer, width, class)
     const paths={};
     b.segs.forEach(s=>{const key=s[5]+'|'+s[4]+'|'+s[6]; let o=paths[key]; if(!o){o=paths[key]={l:s[5],w:s[4],c:s[6],p:new Path2D()};} o.p.moveTo(s[0],s[1]); o.p.lineTo(s[2],s[3]);});
     const zp=b.zones.map(z=>{const p=new Path2D(); const a=z[1]; p.moveTo(a[0],a[1]); for(let k=2;k<a.length;k+=2) p.lineTo(a[k],a[k+1]); p.closePath(); return {l:z[0],p};});
     P={segBy,viaBy,ratBy,routeStep,placeStep,parts,byG,paths:Object.values(paths),zp};
     // fill counts into notes
-    brdSteps.forEach(s=>{ if(s.k==='place'){ const ps=byG[s.g]; const ics=ps.filter(p=>!/^[RC]\d|^[RC]_|^TP_|^CD_/.test(p.ref)).length; s.kv=[['Footprints in step',String(ps.length)],['Chips and special parts',String(ics)],['Resistors and capacitors',String(ps.length-ics)],['Bottom side',String(ps.filter(p=>p.side).length)]]; s.src='ring_s9.kicad_pcb footprint positions'; }
+    brdSteps.forEach(s=>{ if(s.k==='place'){ const ps=byG[s.g]; s.dur=Math.max(4,0.75*ps.nC+1.5); const ics=ps.filter(p=>!/^[RC]\d|^[RC]_|^TP_|^CD_/.test(p.ref)).length; s.kv=[['Footprints in step',String(ps.length)],['Chips and special parts',String(ics)],['Resistors and capacitors',String(ps.length-ics)],['Bottom side',String(ps.filter(p=>p.side).length)]]; s.src='ring_s9.kicad_pcb footprint positions'; }
       if(s.k==='route'){ const n=s.c.reduce((a,c)=>a+segBy[c].length,0), v=s.c.reduce((a,c)=>a+viaBy[c].length,0); s.kv=[['Track segments',n.toLocaleString()],['Vias',v.toLocaleString()],['Class',s.c.map(c=>CLSN[c]).join(' + ')]].concat(s.kv||[]); s.src=s.src||'ring_s9.kicad_pcb segments and vias, grouped by net class'; }
       if(s.k==='rats'){ s.kv=[['Connections',b.rats.length.toLocaleString()],['Routed nets',String(b.netcount)]]; s.src='minimum spanning tree over the pads of each net'; }
     });
@@ -436,7 +483,7 @@ const brdSteps=[
       for(let k=0;k<n;k++){ const v=arr[k]; if(!vis[v[3]]&&!vis[v[4]]) continue; if(v[0]<row.x0-50||v[0]>row.x1+50) continue; c.beginPath(); c.arc(v[0],v[1],Math.max(v[2]/2,1.2*px),0,6.283); c.fill(); } }
     // parts
     P.parts.forEach(p=>{ const ps=P.placeStep[p.g]; if(i<ps) return; if(p.x<row.x0-200||p.x>row.x1+200) return;
-      let a=1, sc=1; if(i===ps){ const arr=P.byG[p.g]; const k=arr.indexOf(p); const ti=t*1.15*arr.length - k; if(ti<=0) return; a=Math.min(1,ti/3); sc=1+0.8*(1-ease(Math.min(1,ti/3))); }
+      let a=1, sc=1; if(i===ps){ const u=(t-p.t0)/p.tw; if(u<=0) return; const q=Math.min(1,u); a=q; sc=1+(p.lab?1.6:0.8)*(1-ease(q)); }
       const side=p.side; if(side? !vis[7] : !vis[0]) { if(!(vis[7]||vis[0])) return; a*=0.25; }
       const [x0,y0,x1,y1]=p.bb, cx=(x0+x1)/2, cy=(y0+y1)/2;
       c.save(); c.translate(cx,cy); c.scale(sc,sc); c.translate(-cx,-cy);
@@ -445,6 +492,7 @@ const brdSteps=[
       c.strokeStyle=GRPC[p.g]; c.lineWidth=(side?0.8:1.2)*px; if(side) c.setLineDash([3*px,2*px]); c.strokeRect(x0,y0,x1-x0,y1-y0); c.setLineDash([]);
       c.fillStyle=side?'#9C8A63':'#E2C27A';
       p.pads.forEach(pd=>{ const r=(pd[4]%180===90); const w=r?pd[3]:pd[2], h=r?pd[2]:pd[3]; c.fillRect(pd[0]-w/2,pd[1]-h/2,w,h); });
+      if(p===o.newest){ c.globalAlpha=1; c.strokeStyle='#E8A33D'; c.lineWidth=2.2*px; c.strokeRect(x0-8*px,y0-8*px,x1-x0+16*px,y1-y0+16*px); }
       c.restore();
     });
     c.globalAlpha=1;
@@ -470,19 +518,24 @@ const brdSteps=[
     if(i>0||t>.5) BOARD.sections.forEach(([n,k,x0,x1])=>{ if(k==='hinge'||n.startsWith('tail')) return; if(x1<row.x0||x0>row.x1) return; const w=(x1-x0)*s*zz.z; if(w<30&&k==='flex') return;
       let lab=n.replace('_f',' '); if(n==='battA') lab='flex · battery arc A'; if(/^h[ABC]/.test(n)) lab=n;
       c.fillStyle= k==='flex'?'#C9A06B':'#8FC9B4'; if(c.measureText(lab).width<w-2) c.fillText(lab,S(x0)+2,Y(0)-2); });
-    if(ENG && zz.z*s*100>26){ c.textBaseline='middle'; c.textAlign='center';
-      P.parts.forEach(p=>{ if(!/^(U\d|X\d|Y\d|J1|SH1|D4\d|D5\d|D6\d)/.test(p.ref)) return; const ps=P.placeStep[p.g]; if(i<ps||(i===ps&&t<.9)) return; if(p.side?!vis[7]:!vis[0]) return;
+    if(zz.z*s*100>26){ c.textBaseline='middle'; c.textAlign='center';
+      P.parts.forEach(p=>{ if(!p.lab) return; const ps=P.placeStep[p.g]; if(i<ps||(i===ps&&t<p.t0+p.tw)) return; if(p.side?!vis[7]:!vis[0]) return; const isNew=(p===o.newest);
         if(p.x<row.x0||p.x>row.x1) return; const w=(p.bb[2]-p.bb[0])*s*zz.z; const fs=Math.max(8,Math.min(12,w/3.2)); if(w<14) return;
         c.font=fs+'px "IBM Plex Mono", ui-monospace, monospace'; const cx=S((p.bb[0]+p.bb[2])/2), cy=Y((p.bb[1]+p.bb[3])/2);
-        c.fillStyle='rgba(8,12,13,.7)'; const tw=c.measureText(p.ref).width; c.fillRect(cx-tw/2-2,cy-fs/2-1,tw+4,fs+2); c.fillStyle=p.side?'#B9C2BF':'#FFFFFF'; c.fillText(p.ref,cx,cy); });
+        c.fillStyle=isNew?'#E8A33D':'rgba(8,12,13,.7)'; const tw=c.measureText(p.ref).width; c.fillRect(cx-tw/2-2,cy-fs/2-1,tw+4,fs+2); c.fillStyle=isNew?'#111':(p.side?'#B9C2BF':'#FFFFFF'); c.fillText(p.ref,cx,cy); });
       c.textAlign='start'; }
     c.restore();
   }
   function drawBoard(c,lo,st,extra){
     c.setTransform(1,0,0,1,0,0); c.fillStyle='#0C1112'; c.fillRect(0,0,c.canvas.width,c.canvas.height);
-    lo.rows.forEach(r=>drawRow(c,r,st,Object.assign({s:lo.s,dpr:lo.dpr,z:extra.z,zx:extra.x,zy:extra.y})));
+    lo.rows.forEach(r=>drawRow(c,r,st,Object.assign({s:lo.s,dpr:lo.dpr,z:extra.z,zx:extra.x,zy:extra.y,newest:extra.newest})));
   }
-  function paint(){ if(!P) return; drawBoard(ctx,L,cur,Z);
+  const plc=document.getElementById('placing');
+  function newestPart(){ const st=brdSteps[cur.i]; if(st.k!=='place') return null; let nw=null; P.byG[st.g].forEach(p=>{ if(p.lab&&cur.t>=p.t0) nw=p; }); return nw; }
+  function paint(){ if(!P) return; const nw=newestPart(); drawBoard(ctx,L,cur,Object.assign({newest:nw},Z));
+    const st=brdSteps[cur.i];
+    if(nw){ const html='Placing <b>'+esc(nw.ref)+'</b> · '+esc(nw.name)+(ENG?' · '+esc(nw.val):''); if(plc.innerHTML!==html) plc.innerHTML=html; }
+    else { const m= st.k==='place'?'':'Hover over or tap a part to see what it is.'; if(plc.textContent!==m) plc.textContent=m; }
     if(brdSteps[cur.i].k==='drc'&&cur.t>.85){ ctx.setTransform(L.dpr,0,0,L.dpr,0,0); ctx.font='600 13px "IBM Plex Mono", monospace'; ctx.fillStyle='#53C08A';
       const r2=L.rows[1], x=r2.ox+(5967-3388)*L.s+18, y=r2.oy+24; if(x<L.w-120){ ['DRC','0 errors','0 warnings','0 unconnected','US 9 · 10 · 11 · 12 · 13'].forEach((m,k)=>ctx.fillText(m,x,y+k*20)); } else ctx.fillText('DRC 0 / 0 / 0 · US 9–13',14,L.h-2); }
   }
@@ -502,18 +555,17 @@ const brdSteps=[
   document.getElementById('zout').onclick=()=>zoomAt(1/1.5,L.w/2,L.h/2);
   document.getElementById('zfit').onclick=()=>{Z={z:1,x:0,y:0};paint();};
   let drag=null;
-  cv.addEventListener('pointerdown',e=>{ if(Z.z>1){drag={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y}; cv.setPointerCapture(e.pointerId);} });
+  cv.addEventListener('pointerdown',e=>{ if(Z.z>1){drag={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y}; cv.setPointerCapture(e.pointerId);} else if(e.pointerType!=='mouse'){ cv.dispatchEvent(new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY})); } });
   cv.addEventListener('pointerup',()=>drag=null);
   cv.addEventListener('pointermove',e=>{ const r=cv.getBoundingClientRect(); const mx=e.clientX-r.left,my=e.clientY-r.top;
     if(drag){ Z.x=drag.zx+(e.clientX-drag.x); Z.y=drag.zy+(e.clientY-drag.y); paint(); tip.hidden=true; return; }
-    if(!P||!ENG) return; let hit=null;
+    if(!P) return; let hit=null;
     L.rows.forEach(row=>{ const bx=((mx-Z.x)/Z.z-row.ox)/L.s+row.x0, by=((my-Z.y)/Z.z-row.oy)/L.s; if(bx<row.x0||bx>row.x1||by<0||by>700) return;
       let best=1e9; P.parts.forEach(p=>{ const ps=P.placeStep[p.g]; if(cur.i<ps) return; if(bx>=p.bb[0]&&bx<=p.bb[2]&&by>=p.bb[1]&&by<=p.bb[3]){ const a=(p.bb[2]-p.bb[0])*(p.bb[3]-p.bb[1]); if(a<best){best=a;hit=p;} } }); });
-    if(hit){ tip.hidden=false; tip.style.left=mx+'px'; tip.style.top=my+'px'; tip.innerHTML=`<b>${esc(hit.ref)}</b> ${esc(hit.val)}<br>${GRPN[hit.g]} · ${hit.side?'bottom':'top (finger side)'} · x ${(hit.x/100).toFixed(2)} y ${(hit.y/100).toFixed(2)} mm`; }
+    if(hit){ tip.hidden=false; tip.style.left=mx+'px'; tip.style.top=my+'px'; tip.innerHTML=ENG?`<b>${esc(hit.ref)}</b> ${esc(hit.val)}<br>${esc(hit.name)} · ${GRPN[hit.g]} · ${hit.side?'bottom':'top (finger side)'} · x ${(hit.x/100).toFixed(2)} y ${(hit.y/100).toFixed(2)} mm`:`<b>${esc(hit.ref)}</b> ${esc(hit.name)}<br>${hit.side?'underside of the board':'finger side of the board'}`; }
     else tip.hidden=true; });
   cv.addEventListener('pointerleave',()=>tip.hidden=true);
   if(ENG){ const sn=document.getElementById('softnote'); if(sn) sn.hidden=true; }
-  if(!ENG){ lay.hidden=true; }
   layout();
   fetch('board.json').then(r=>r.json()).then(b=>{ prep(b); document.getElementById('brdL').remove();
     const pl=Player(document.getElementById('brdP'), brdSteps, (i,t)=>{cur={i,t};paint();}, {start:brdSteps.length-1});
