@@ -165,15 +165,21 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 
 .film{margin:0 0 18px;border-radius:14px;background:#0c1519;color:#e8eef0;border:1px solid #22323a;padding:clamp(18px,3.5vw,34px)}
 .film p{margin:0} .film .fk{font-family:var(--mono,monospace);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8fa0a8;margin-bottom:12px}
-.film .tz{display:grid;align-items:center;min-height:clamp(190px,30vw,300px);background:radial-gradient(ellipse at 50% 55%,rgba(255,107,94,.16),transparent 62%);animation:tbeat 1.4s ease-in-out infinite;margin:-6px 0 0}
+.film .tz{display:grid;align-items:center;min-height:clamp(220px,34vw,360px);overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(255,107,94,.16),transparent 62%);animation:tbeat 1.4s ease-in-out infinite;margin:-6px 0 0}
 @keyframes tbeat{0%,100%{background-size:100% 100%}14%{background-size:112% 112%}30%{background-size:100% 100%}} .film .tz{background-position:center;background-repeat:no-repeat}
 .film .tc{grid-area:1/1;text-align:center;font-family:var(--display,inherit);font-weight:600;font-size:clamp(26px,5.4vw,54px);line-height:1.08;color:#fff;letter-spacing:-.01em;text-wrap:balance;opacity:0;transform:scale(1.07);transition:opacity .9s ease,transform 2.6s ease-out;padding:0 4px}
-.film .tc em{font-style:normal;color:#ff6b5e} .film .tc span{display:block;font-family:var(--mono,monospace);font-size:clamp(12px,1.4vw,15px);letter-spacing:.42em;text-transform:uppercase;color:#ff8c42;margin-bottom:14px;padding-left:.42em}
-.film .tz:not([data-i]) .tc.end,.film .tz[data-i="1"] .tc:nth-child(1),.film .tz[data-i="2"] .tc:nth-child(2),.film .tz[data-i="3"] .tc:nth-child(3),.film .tz[data-i="4"] .tc:nth-child(4),.film .tz[data-i="5"] .tc:nth-child(5),.film .tz[data-i="6"] .tc:nth-child(6){opacity:1;transform:none}
+.film .tc em{font-style:normal;color:#ff6b5e} .film .tc .kv{display:block;font-size:clamp(72px,19vw,190px);line-height:.95;letter-spacing:-.03em;color:#fff;text-shadow:0 0 60px rgba(255,140,66,.55)}
+.film .tc .kl{display:block;font-size:clamp(17px,2.6vw,28px);line-height:1.25;color:#ffd9bd;margin-top:14px;font-weight:500}
+.film .tc.end{transform:none;transition:opacity .2s}
+.film .tz[data-i="4"] .kv{animation:kboom .7s cubic-bezier(.2,.9,.25,1) both} .film .tz[data-i="4"] .kl{animation:kline .8s ease 1s both}
+.film .tz[data-i="4"]::after{content:"";grid-area:1/1;align-self:stretch;border-radius:12px;background:radial-gradient(ellipse at center,rgba(255,200,150,.9),rgba(255,140,66,.25) 45%,transparent 70%);animation:kflash .9s ease-out both;pointer-events:none}
+@keyframes kboom{0%{transform:scale(3.4);opacity:0;filter:blur(14px)}55%{transform:scale(.96);opacity:1;filter:blur(0)}75%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes kflash{0%{opacity:0}18%{opacity:1}100%{opacity:0}} @keyframes kline{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.film .tz:not([data-i]) .tc.end,.film .tz[data-i="1"] .tc:nth-child(1),.film .tz[data-i="2"] .tc:nth-child(2),.film .tz[data-i="3"] .tc:nth-child(3),.film .tz[data-i="4"] .tc:nth-child(4),.film .tz[data-i="4"] .tc:nth-child(4){opacity:1;transform:none}
 .film .treplay{display:block;margin:0 auto;font:500 12.5px var(--mono,monospace);color:#b9c6cc;background:none;border:1px solid #33454e;border-radius:999px;padding:5px 14px;cursor:pointer} .film .treplay:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
 .film .treplay[hidden]{display:none} .film li,.film .fbat b{font-family:var(--body,system-ui)} .film .fbat b{font-family:var(--display,inherit)}
 .film .fs{text-align:center;margin-left:auto;margin-right:auto}
-@media (prefers-reduced-motion:reduce){.film .tz{animation:none} .film .tc{transition:none}}
+@media (prefers-reduced-motion:reduce){.film .tz{animation:none} .film .tc{transition:none} .film .kv,.film .kl,.film .tz::after{animation:none!important}}
 .film .fs{font-size:clamp(15px,1.6vw,17.5px);line-height:1.5;color:#b9c6cc;max-width:62ch;margin-top:14px}
 .film .fcases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:22px}
 .film .fcase{background:#131f25;border:1.5px solid #2a3b44;border-radius:12px;padding:16px;min-width:0}
@@ -262,7 +268,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <p class="tc">One sensor.<br><em>No confidence.</em></p>
 <p class="tc">More sensors.<br><em>No battery.</em> It drains.</p>
 <p class="tc">What to do now?</p>
-<p class="tc end"><span>KavAI</span>One ring. Many sensors.<br>This was never possible.</p>
+<p class="tc end"><span class="kv">KavAI</span><span class="kl">One ring. Many sensors. This was never possible.</span></p>
 </div>
 <button type="button" class="treplay" hidden>Replay</button>
 <p class="fs">The sensors that read your body well use too much power for a ring. The KavAI model learns the signals of your body and switches each sensor on only when it is needed, so one ring can carry all of them.</p>
