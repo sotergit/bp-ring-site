@@ -167,12 +167,12 @@ h1.sub{font-size:clamp(20px,2.6vw,26px);margin:0 0 8px}
 .film p{margin:0} .film .fk{font-family:var(--mono,monospace);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#8fa0a8;margin-bottom:12px}
 .film .tz{display:grid;align-items:center;min-height:clamp(220px,34vw,360px);overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(255,107,94,.16),transparent 62%);animation:tbeat 1.4s ease-in-out infinite;margin:-6px 0 0}
 @keyframes tbeat{0%,100%{background-size:100% 100%}14%{background-size:112% 112%}30%{background-size:100% 100%}} .film .tz{background-position:center;background-repeat:no-repeat}
-.film .tc{grid-area:1/1;text-align:center;font-family:var(--display,inherit);font-weight:600;font-size:clamp(26px,5.4vw,54px);line-height:1.08;color:#fff;letter-spacing:-.01em;text-wrap:balance;opacity:0;transform:scale(1.07);transition:opacity .9s ease,transform 2.6s ease-out;padding:0 4px}
+.film .tc{grid-area:1/1;text-align:center;font-family:var(--display,inherit);font-weight:600;font-size:clamp(26px,5.4vw,54px);line-height:1.08;color:#fff;letter-spacing:-.01em;text-wrap:balance;opacity:0;transform:scale(1.07);transition:opacity 1.4s ease,transform 4s ease-out;padding:0 4px}
 .film .tc em{font-style:normal;color:#ff6b5e} .film .tc .kv{display:block;font-size:clamp(72px,19vw,190px);line-height:.95;letter-spacing:-.03em;color:#fff;text-shadow:0 0 60px rgba(255,140,66,.55)}
 .film .tc .kl{display:block;font-size:clamp(17px,2.6vw,28px);line-height:1.25;color:#ffd9bd;margin-top:14px;font-weight:500}
 .film .tc .ke{display:block;font-family:var(--mono,monospace);font-size:clamp(11px,1.35vw,15px);letter-spacing:.28em;text-transform:uppercase;color:#ff8c42;margin-top:16px;font-weight:500}
 .film .tz[data-i="4"] .ke{animation:kline .9s ease 2.4s both}
-.film .fcase.in{animation:fcin 1.1s cubic-bezier(.2,.8,.2,1) both} @keyframes fcin{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.film .fcase.in{animation:fcin 1.6s cubic-bezier(.2,.8,.2,1) both} @keyframes fcin{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
 .film .fcase.hide{display:none!important} .film .fcase.dim{opacity:.6}
 .film{display:flex;flex-direction:column} .film[data-i="1"] .fs,.film[data-i="2"] .fs,.film[data-i="3"] .fs{order:5} .film[data-i="1"] .fn,.film[data-i="2"] .fn,.film[data-i="3"] .fn{order:6} .film[data-i="1"] .fcases,.film[data-i="2"] .fcases,.film[data-i="3"] .fcases{margin-top:0} .film .fbat b{white-space:nowrap} .film .fcase.big{min-height:min(44vh,380px);align-content:center}
 
@@ -732,7 +732,7 @@ document.querySelectorAll('.sheet').forEach(function (f) {
 <script>
 (function () {
   var tz = document.querySelector('.film .tz'); if (!tz) return;
-  var btn = document.querySelector('.film .treplay'), dur = [0, 5000, 5500, 4200], film = tz.parentNode, timer;
+  var btn = document.querySelector('.film .treplay'), dur = [0, 8000, 8500, 6500], film = tz.parentNode, timer;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cs = film.querySelectorAll('.fcase'), box = film.querySelector('.fcases');
   function scene(i) {   // one scenario at a time, full width; both failures side by side on the question; then KavAI full width above them
