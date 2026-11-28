@@ -153,10 +153,11 @@ footer code{font-family:var(--f-mono);font-size:12px}
 <!-- STAGE 2 -->
 <section class="stage" id="board">
   <div class="stage-head"><span class="no">Stage 2</span><h2>The circuit board: place every part, then connect them</h2>
-  <p>The whole circuit sits on one strip of flexible circuit board, 59.67 mm long and 7 mm wide, that later bends into the ring. Rigid sections hold the parts; thin flexible sections between them act as hinges. The strip is shown in two rows. First every part is placed, then every connection is drawn in copper, then an automatic check confirms nothing is missing or too close. As each part goes on, its name appears under the board. The buttons under the board turn each copper layer on or off, and Speed slows the animation down. The copper is drawn grouped by type so each kind is easy to follow; the routing software itself routes all connections together, in repeated passes.<span id="softnote"> Use + and − to zoom in on any area.</span></p></div>
+  <p>The whole circuit sits on one strip of flexible circuit board, 59.67 mm long and 7 mm wide, that later bends into the ring. Rigid sections hold the parts; thin flexible sections between them act as hinges. The strip is shown in two rows. First every part is placed, then every connection is drawn in copper, then an automatic check confirms nothing is missing or too close. The board carries parts on both faces, like a sandwich: the view shows the finger side, and the Parts buttons switch to the back side or show both at once, see-through. As each part goes on, its name appears under the board. The buttons under the board turn each copper layer on or off, and Speed slows the animation down. The copper is drawn grouped by type so each kind is easy to follow; the routing software itself routes all connections together, in repeated passes.<span id="softnote"> Use + and − to zoom in on any area.</span></p></div>
   <div class="player" id="brdP">
     <div class="viewer dark" id="brd"><canvas id="brdC"></canvas><div class="zoombox"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit">Fit</button></div><div class="tip" id="tip" hidden></div><div class="loading" id="brdL">Loading board…</div></div>
     <div class="placing" id="placing" aria-live="polite"></div>
+    <div class="layers" id="sides"><span>Parts shown (the board has parts on both faces)</span><button type="button" data-s="0" aria-pressed="true">Finger side</button><button type="button" data-s="1" aria-pressed="false">Back side</button><button type="button" data-s="2" aria-pressed="false">Both, see-through</button></div>
     <div class="layers" id="layers"></div>
   </div>
 </section>
@@ -358,7 +359,7 @@ const brdSteps=[
 (function(){
   const cv=document.getElementById('brdC'), ctx=cv.getContext('2d'), host=document.getElementById('brd');
   const tip=document.getElementById('tip');
-  const vis=[1,1,1,1,1,1,1,1]; let showPour=1;
+  const vis=[1,1,1,1,1,1,1,1]; let showPour=1; let pside=0; const sideOn=p=>pside===2||p.side===pside;
   const lay=document.getElementById('layers');
   lay.innerHTML='<span>Copper layers (tap to turn on or off)</span>'+LAYN.map((n,k)=>`<button type="button" data-l="${k}" aria-pressed="true"><i style="background:${LAYC[k]}"></i>${n}</button>`).join('')+'<button type="button" data-l="p" aria-pressed="true">Ground fill</button><button type="button" data-l="solo">Top only</button><button type="button" data-l="all">All</button>';
   let P=null, cur={i:brdSteps.length-1,t:1}, Z={z:1,x:0,y:0}, L={};
@@ -366,6 +367,8 @@ const brdSteps=[
     if(l==='p'){showPour^=1;} else if(l==='solo'){vis.fill(0);vis[0]=1;} else if(l==='all'){vis.fill(1);showPour=1;} else {vis[+l]^=1;}
     lay.querySelectorAll('[data-l]').forEach(x=>{const k=x.dataset.l; if(k==='p')x.setAttribute('aria-pressed',!!showPour); else if(!isNaN(+k))x.setAttribute('aria-pressed',!!vis[+k]);});
     paint();};
+  const sidesEl=document.getElementById('sides');
+  sidesEl.onclick=e=>{const b=e.target.closest('button'); if(!b) return; pside=+b.dataset.s; sidesEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.s===pside))); paint();};
   function layout(){
     const w=host.clientWidth, pad=12, top=18, gap=26, dpr=Math.max(2,Math.min(3,devicePixelRatio||1));
     const s=(w-2*pad)/3388; const rh=700*s; const h=Math.round(top+rh+gap+top+rh+14);
@@ -484,7 +487,7 @@ const brdSteps=[
     // parts
     P.parts.forEach(p=>{ const ps=P.placeStep[p.g]; if(i<ps) return; if(p.x<row.x0-200||p.x>row.x1+200) return;
       let a=1, sc=1; if(i===ps){ const u=(t-p.t0)/p.tw; if(u<=0) return; const q=Math.min(1,u); a=q; sc=1+(p.lab?1.6:0.8)*(1-ease(q)); }
-      const side=p.side; if(side? !vis[7] : !vis[0]) { if(!(vis[7]||vis[0])) return; a*=0.25; }
+      if(!sideOn(p)) return; const side=pside===2&&p.side;
       const [x0,y0,x1,y1]=p.bb, cx=(x0+x1)/2, cy=(y0+y1)/2;
       c.save(); c.translate(cx,cy); c.scale(sc,sc); c.translate(-cx,-cy);
       c.globalAlpha=a*(side?0.55:1);
@@ -519,10 +522,10 @@ const brdSteps=[
       let lab=n.replace('_f',' '); if(n==='battA') lab='flex · battery arc A'; if(/^h[ABC]/.test(n)) lab=n;
       c.fillStyle= k==='flex'?'#C9A06B':'#8FC9B4'; if(c.measureText(lab).width<w-2) c.fillText(lab,S(x0)+2,Y(0)-2); });
     if(zz.z*s*100>26){ c.textBaseline='middle'; c.textAlign='center';
-      P.parts.forEach(p=>{ if(!p.lab) return; const ps=P.placeStep[p.g]; if(i<ps||(i===ps&&t<p.t0+p.tw)) return; if(p.side?!vis[7]:!vis[0]) return; const isNew=(p===o.newest);
+      P.parts.forEach(p=>{ if(!p.lab) return; const ps=P.placeStep[p.g]; if(i<ps||(i===ps&&t<p.t0+p.tw)) return; if(!sideOn(p)) return; const isNew=(p===o.newest);
         if(p.x<row.x0||p.x>row.x1) return; const w=(p.bb[2]-p.bb[0])*s*zz.z; const fs=Math.max(8,Math.min(12,w/3.2)); if(w<14) return;
         c.font=fs+'px "IBM Plex Mono", ui-monospace, monospace'; const cx=S((p.bb[0]+p.bb[2])/2), cy=Y((p.bb[1]+p.bb[3])/2);
-        c.fillStyle=isNew?'#E8A33D':'rgba(8,12,13,.7)'; const tw=c.measureText(p.ref).width; c.fillRect(cx-tw/2-2,cy-fs/2-1,tw+4,fs+2); c.fillStyle=isNew?'#111':(p.side?'#B9C2BF':'#FFFFFF'); c.fillText(p.ref,cx,cy); });
+        c.fillStyle=isNew?'#E8A33D':'rgba(8,12,13,.7)'; const tw=c.measureText(p.ref).width; c.fillRect(cx-tw/2-2,cy-fs/2-1,tw+4,fs+2); c.fillStyle=isNew?'#111':(pside===2&&p.side?'#B9C2BF':'#FFFFFF'); c.fillText(p.ref,cx,cy); });
       c.textAlign='start'; }
     c.restore();
   }
@@ -534,17 +537,17 @@ const brdSteps=[
   function newestPart(){ const st=brdSteps[cur.i]; if(st.k!=='place') return null; let nw=null; P.byG[st.g].forEach(p=>{ if(p.lab&&cur.t>=p.t0) nw=p; }); return nw; }
   function paint(){ if(!P) return; const nw=newestPart(); drawBoard(ctx,L,cur,Object.assign({newest:nw},Z));
     const st=brdSteps[cur.i];
-    if(nw){ const html='Placing <b>'+esc(nw.ref)+'</b> · '+esc(nw.name)+(ENG?' · '+esc(nw.val):''); if(plc.innerHTML!==html) plc.innerHTML=html; }
+    if(nw){ const html='Placing <b>'+esc(nw.ref)+'</b> · '+esc(nw.name)+(ENG?' · '+esc(nw.val):'')+(sideOn(nw)?'':' · on the '+(nw.side?'back':'finger')+' side'); if(plc.innerHTML!==html) plc.innerHTML=html; }
     else { const m= st.k==='place'?'':'Hover over or tap a part to see what it is.'; if(plc.textContent!==m) plc.textContent=m; }
     if(brdSteps[cur.i].k==='drc'&&cur.t>.85){ ctx.setTransform(L.dpr,0,0,L.dpr,0,0); ctx.font='600 13px "IBM Plex Mono", monospace'; ctx.fillStyle='#53C08A';
       const r2=L.rows[1], x=r2.ox+(5967-3388)*L.s+18, y=r2.oy+24; if(x<L.w-120){ ['DRC','0 errors','0 warnings','0 unconnected','US 9 · 10 · 11 · 12 · 13'].forEach((m,k)=>ctx.fillText(m,x,y+k*20)); } else ctx.fillText('DRC 0 / 0 / 0 · US 9–13',14,L.h-2); }
   }
   boardDrawFinal=function(cnv,side){ // used by the 3D stage
-    const c=cnv.getContext('2d'); const s=cnv.width/5967; const save=vis.slice(); const sp=showPour;
+    const c=cnv.getContext('2d'); const s=cnv.width/5967; const save=vis.slice(); const sp=showPour; const ps0=pside; pside=side==='F'?0:1;
     vis.fill(0); if(side==='F'){vis[0]=1;vis[2]=1;} else {vis[7]=1;vis[5]=1;} showPour=1;
     const lo={s,dpr:1,rows:[{x0:0,x1:5967,ox:0,oy:0}]};
     drawBoard(c,lo,{i:brdSteps.length-2,t:1},{z:1,x:0,y:0});
-    for(let k=0;k<8;k++)vis[k]=save[k]; showPour=sp;
+    for(let k=0;k<8;k++)vis[k]=save[k]; showPour=sp; pside=ps0;
   };
   function resize(){ layout(); paint(); }
   new ResizeObserver(()=>resize()).observe(host);
@@ -561,7 +564,7 @@ const brdSteps=[
     if(drag){ Z.x=drag.zx+(e.clientX-drag.x); Z.y=drag.zy+(e.clientY-drag.y); paint(); tip.hidden=true; return; }
     if(!P) return; let hit=null;
     L.rows.forEach(row=>{ const bx=((mx-Z.x)/Z.z-row.ox)/L.s+row.x0, by=((my-Z.y)/Z.z-row.oy)/L.s; if(bx<row.x0||bx>row.x1||by<0||by>700) return;
-      let best=1e9; P.parts.forEach(p=>{ const ps=P.placeStep[p.g]; if(cur.i<ps) return; if(bx>=p.bb[0]&&bx<=p.bb[2]&&by>=p.bb[1]&&by<=p.bb[3]){ const a=(p.bb[2]-p.bb[0])*(p.bb[3]-p.bb[1]); if(a<best){best=a;hit=p;} } }); });
+      let best=1e9; P.parts.forEach(p=>{ const ps=P.placeStep[p.g]; if(cur.i<ps||!sideOn(p)) return; if(bx>=p.bb[0]&&bx<=p.bb[2]&&by>=p.bb[1]&&by<=p.bb[3]){ const a=(p.bb[2]-p.bb[0])*(p.bb[3]-p.bb[1]); if(a<best){best=a;hit=p;} } }); });
     if(hit){ tip.hidden=false; tip.style.left=mx+'px'; tip.style.top=my+'px'; tip.innerHTML=ENG?`<b>${esc(hit.ref)}</b> ${esc(hit.val)}<br>${esc(hit.name)} · ${GRPN[hit.g]} · ${hit.side?'bottom':'top (finger side)'} · x ${(hit.x/100).toFixed(2)} y ${(hit.y/100).toFixed(2)} mm`:`<b>${esc(hit.ref)}</b> ${esc(hit.name)}<br>${hit.side?'underside of the board':'finger side of the board'}`; }
     else tip.hidden=true; });
   cv.addEventListener('pointerleave',()=>tip.hidden=true);
