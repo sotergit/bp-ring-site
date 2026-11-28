@@ -338,21 +338,23 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <span><button id="v3d-view-iso" type="button">Angled</button> <button id="v3d-view-front" type="button">Front</button> <button id="v3d-view-side" type="button">Side</button> <button id="v3d-view-palm" type="button">From above</button></span>
 <span><button id="v3d-zin" type="button" aria-label="Zoom in">Zoom in</button> <button id="v3d-zout" type="button" aria-label="Zoom out">Zoom out</button></span></div>
 <div class="vleg"><span><i style="background:rgb(158,163,168)"></i>Titanium shell</span><span><i style="background:rgb(216,204,178)"></i>Inner liner and windows</span><span><i style="background:rgb(183,132,56)"></i>Flex circuit</span><span><i style="background:rgb(140,153,160)"></i>Battery arcs</span><span><i style="background:rgb(224,122,17)"></i>Charging coil</span><span><i style="background:rgb(51,68,76)"></i>Core halves and tile substrates</span><span><i style="background:rgb(114,127,132)"></i>Spacers</span><span><i style="background:rgb(224,122,17)"></i>Power parts</span><span><i style="background:rgb(63,84,96)"></i>MCU, radio, sensors</span><span><i style="background:rgb(45,158,99)"></i>Optical and laser driver</span><span><i style="background:rgb(163,58,181)"></i>Sector sensors</span><span><i style="background:rgb(30,112,209)"></i>Ultrasound</span><span><i style="background:rgb(153,165,173)"></i>Passives</span></div></div></section>
-<section><h2>What <b class="kvb">KavAI</b> makes possible</h2><p class="lede">All simulated: 96 virtual wearers, 24 hours each. The line under each number is the comparison that matters.</p><div class="tiles">
-<div class="tile"><p class="k">Accuracy</p><p class="v">−1.0 ± 7.7</p><p class="u">mmHg systolic error against a simulated cuff-and-stethoscope reference. Inside ISO 81060-2, the pass mark for blood pressure monitors: average within 5, spread within 8</p>
-<p class="adv"><strong>PPG alone: ± 17.3.</strong> The three-sensor design has less than half the error.</p></div>
-<div class="tile"><p class="k">Power</p><p class="v">1.28 mW</p><p class="u">average when tracking continuously in balanced mode. In the prototype schedule the average is 0.234 mW</p>
-<p class="adv"><strong>All sensors always on: 37.5 mW,</strong> under two hours. The <b class="kvb">KavAI</b> model spends 29 times less.</p></div>
-<div class="tile"><p class="k">Compute</p><p class="v">30k</p><p class="u">multiply-accumulates per step, one step every 2 seconds, on the ring's Cortex-M33. About 8 microjoules a step (estimate)</p>
-<p class="adv"><strong>No phone or cloud in the loop.</strong> The decision to measure is made on the ring, for well under 1% of its power.</p></div>
-<div class="tile"><p class="k">Memory</p><p class="v">118 kB</p><p class="u">for the whole <b class="kvb">KavAI</b> world model: 30,285 parameters, a 64-unit recurrent network</p>
-<p class="adv"><strong>Fits beside the firmware</strong> in the radio chip's own memory. No separate processor for the model.</p></div>
+<section><h2>What <b class="kvb">KavAI</b> makes possible</h2><p class="lede">These are the results from our computer simulation of 96 people over a full day. Each box says what the number means in plain words.</p>
+<div class="isobox"><p><strong>What accuracy means.</strong> Blood pressure is written as two numbers, like 120 over 80. Accuracy is how far the ring's top number is from what a doctor gets with a cuff. If the doctor reads 120 and the ring says 126, the ring is 6 points off. To pass the official test, a device must be less than 5 points off on average, and most of its readings must land within about 8 points.</p></div>
+<div class="tiles">
+<div class="tile"><p class="k">Accuracy</p><p class="v">−1.0 ± 7.7</p><p class="u">On average the ring is 1 point below the doctor's cuff, and most readings land within about 8 points. That is inside the official pass mark</p>
+<p class="adv"><strong>One simple light sensor alone: about 17 points off.</strong> More than twice as far.</p></div>
+<div class="tile"><p class="k">Power used</p><p class="v">1.28 mW</p><p class="u">A ring's battery is tiny, so this number must be tiny. This is the average while tracking all day. In the battery-saving setting it drops to 0.234 mW</p>
+<p class="adv"><strong>All sensors left on: 37.5 mW,</strong> and the battery is empty in under two hours. <b class="kvb">KavAI</b> uses 29 times less.</p></div>
+<div class="tile"><p class="k">Thinking effort</p><p class="v">30k</p><p class="u">small sums every 2 seconds. That is how much work <b class="kvb">KavAI</b> does to decide, and the ring's own small chip can do it</p>
+<p class="adv"><strong>No phone or cloud needed.</strong> The ring decides by itself when to measure, using well under 1% of its power.</p></div>
+<div class="tile"><p class="k">Size of <b class="kvb">KavAI</b></p><p class="v">118 kB</p><p class="u">for the whole <b class="kvb">KavAI</b> model. That is smaller than one phone photo</p>
+<p class="adv"><strong>It fits inside the ring's radio chip.</strong> No extra processor is needed.</p></div>
 </div>
 <div class="tiles" style="margin-top:14px">
-<div class="tile"><p class="k">Battery, revision D</p><p class="v">6.75 days</p><p class="u">size US 9, aged cell, 0.234 mW average: always-on watch plus three precise spot readings a day. Larger sizes run up to 8.3 days</p></div>
-<div class="tile"><p class="k">Accuracy in that schedule</p><p class="v">± 7.4 to 7.6</p><p class="u">mmHg systolic, with at least six cuff readings in the first week, in 2 of 3 simulation runs</p></div>
-<div class="tile"><p class="k">Size</p><p class="v">8.6 mm</p><p class="u">shell width, around a 7.0 mm board. Ring sizes US 9 to 13</p></div>
-<div class="tile"><p class="k">Board</p><p class="v">Routed</p><p class="u">every net routed at all five sizes, 0 design-rule errors. 416 parts plus the imec chips and transducer</p></div>
+<div class="tile"><p class="k">Battery life</p><p class="v">6.75 days</p><p class="u">between charges, for ring size 9 with an aged battery. One small sensor keeps watch and <b class="kvb">KavAI</b> takes three precise readings a day. Bigger rings last up to 8.3 days</p></div>
+<div class="tile"><p class="k">Accuracy in that setting</p><p class="v">± 7.4 to 7.6</p><p class="u">points from the doctor's cuff, inside the pass mark of 8. The ring needs at least six normal cuff readings in the first week to learn you. Passed in 2 of 3 simulation runs</p></div>
+<div class="tile"><p class="k">Ring width</p><p class="v">8.6 mm</p><p class="u">a little wider than today's smart rings. Fits ring sizes US 9 to 13</p></div>
+<div class="tile"><p class="k">Circuit board</p><p class="v">Drawn</p><p class="u">Every wire on the ring's circuit board is laid out at all five sizes, with zero rule errors. 416 parts plus the imec chips</p></div>
 </div></section>
 <section class="two"><div><h2>What the model settles</h2><ul class="facts">
 <li><strong>It fits at ring sizes 9 to 13.</strong> At sizes 6 to 8 the two palm-side islands are up to 1.5 mm too long for the space between the core and the side tiles.</li>
