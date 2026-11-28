@@ -259,11 +259,9 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <header id="overview">
 <div class="film">
 <div class="tz" aria-label="Teaser">
-<p class="tc">Your body is sending signals.<br>Every second.</p>
-<p class="tc">The sensors that can read them exist.</p>
-<p class="tc">But switch them all on, and a ring battery is empty in <em>one hour</em>.</p>
-<p class="tc">It has been tried many times.<br><em>It failed.</em></p>
-<p class="tc">Until a model learned the signals of your body.</p>
+<p class="tc">One sensor.<br><em>No confidence.</em></p>
+<p class="tc">More sensors.<br><em>No battery.</em> It drains.</p>
+<p class="tc">What to do now?</p>
 <p class="tc end"><span>KavAI</span>One ring. Many sensors.<br>This was never possible.</p>
 </div>
 <button type="button" class="treplay" hidden>Replay</button>
@@ -672,9 +670,9 @@ document.querySelectorAll('.sheet').forEach(function (f) {
 <script>
 (function () {
   var tz = document.querySelector('.film .tz'); if (!tz) return;
-  var btn = document.querySelector('.film .treplay'), dur = [0, 2600, 2600, 3400, 3000, 3200], timer;
+  var btn = document.querySelector('.film .treplay'), dur = [0, 2800, 3200, 2400], timer;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  function step(i) { tz.setAttribute('data-i', i); if (i < 6) timer = setTimeout(function () { step(i + 1); }, dur[i]); else btn.hidden = false; }
+  function step(i) { tz.setAttribute('data-i', i); if (i < 4) timer = setTimeout(function () { step(i + 1); }, dur[i]); else btn.hidden = false; }
   function play() { clearTimeout(timer); btn.hidden = true; step(1); }
   btn.addEventListener('click', play); play();
 })();
