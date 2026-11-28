@@ -416,7 +416,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 </ul></section></div>
 
 <div class="part" id="phone-app"><div class="ph"><p class="eyebrow">Part 6</p><h2>Phone app demo</h2>
-<p>The app replays one simulated day from the ring. The number is a one-minute reading, so it holds steady and refreshes once a minute. The slider sets how often the ring takes a precise laser reading and shows what that costs in battery. The same code connects to a real ring over Bluetooth once one exists.</p></div>
+<p>The app replays one simulated day from the ring. The number is a one-minute reading, so it holds steady and refreshes once a minute. Nothing is set by hand: the KavAI model calls each precise laser reading itself, and the app shows how many it called on average per day and how many days the battery lasts at that rate. The same code connects to a real ring over Bluetooth once one exists.</p></div>
 <div class="appframe">
 <div class="app">
   <div class="top"><span id="src">DEMO · simulated day</span><span id="clock">00:00</span><span id="batt">battery 82%</span></div>
@@ -434,10 +434,8 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
       <p class="note" id="held" style="margin-top:8px"></p>
     </div>
     <div class="card" style="margin-top:14px">
-      <p class="k">Precise reading every</p>
-      <div class="ivrow"><input type="range" id="iv" min="0" max="7" step="1" value="6" aria-label="Time between precise readings"><output id="ivlab" for="iv">4 hours</output></div>
-      <label class="chk"><input type="checkbox" id="adapt" checked> Also read when body activity changes</label>
-      <div class="ivout"><div><p class="v" id="ivdays">--</p><p class="u">battery per charge</p></div><div><p class="v" id="ivn">--</p><p class="u">precise readings a day</p></div><div><p class="v" id="ivmw">--</p><p class="u">average power</p></div></div>
+      <p class="k">Precise readings, called by the KavAI model</p>
+      <div class="ivout"><div><p class="v" id="ivn">--</p><p class="u">precise readings a day, on average</p></div><div><p class="v" id="ivdays">--</p><p class="u">battery per charge</p></div><div><p class="v" id="ivsofar">--</p><p class="u">called so far today</p></div></div>
       <p class="note" id="ivnote" style="margin-top:8px"></p>
     </div>
     <div class="card" style="margin-top:14px">
@@ -600,19 +598,17 @@ let mode = 1, i = 900, playing = true, speed = 20, cal = [0, 0], live = null;
    (laser at full resolution, about 44 s) is what costs energy. Battery figures: revision D power model, DATA.revd (bp-v3 battery_D8.json):
    average mW = base (always-on watch + 3 readings a day) + per-reading energy x extra readings; days = aged cell at ring size 9 / power. */
 const IV = [[1, "1 minute"], [5, "5 minutes"], [15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [120, "2 hours"], [240, "4 hours"], [480, "8 hours"]];
-let iv = 6, adapt = true, shown = null, liveBuf = [];
+let shown = null, liveBuf = [];
 const RD = DATA.revd;
 const ACT = [DATA.states.indexOf("walking"), DATA.states.indexOf("stressed")], SLP = DATA.states.indexOf("asleep");
 const EVT = (() => { const e = []; let last = -99; const st = DATA.state;   // activity onsets: walking or stress starts, falling asleep, waking; at most one per 15 min
   for (let k = 1; k < st.length; k++) { const on = (ACT.includes(st[k]) && !ACT.includes(st[k - 1])) || ((st[k] === SLP) !== (st[k - 1] === SLP)); if (on && k - last >= 30) { e.push(k); last = k; } } return e; })();
-function plan() { const timed = 1440 / IV[iv][0], n = timed + (adapt && IV[iv][0] > 1 ? EVT.length : 0), mw = RD.base_mw + RD.per_spot_mw * (n - 3), days = RD.eol_mwh / mw / 24; return { timed, n, mw, days }; }
+function plan() { const n = EVT.length, mw = RD.base_mw + RD.per_spot_mw * (n - 3), days = RD.eol_mwh / mw / 24; return { n, mw, days }; }   // no setting: the model calls every precise reading itself
 function dur(days) { return days >= 1 ? days.toFixed(days >= 3 ? 1 : 2).replace(/\.?0+$/, "") + " days" : (days * 24).toFixed(0) + " hours"; }
-function lastPrecise(k) { const step = IV[iv][0] * 2; let t = Math.floor(k / step) * step, why = "timed"; if (adapt) for (const e of EVT) { if (e > k) break; if (e > t) { t = e; why = DATA.states[DATA.state[e]]; } } return { t, why }; }
-function ivRender() { const p = plan(), one = RD.eol_mwh / (RD.base_mw + RD.per_spot_mw * 1437) / 24;
-  $("ivlab").textContent = IV[iv][1]; $("ivdays").textContent = dur(p.days); $("ivn").textContent = Math.round(p.n); $("ivmw").textContent = p.mw.toFixed(2) + " mW";
-  $("ivnote").textContent = (IV[iv][0] === 1 ? "A precise reading every minute keeps the laser on most of the time." : "Lasts " + (p.days / one).toFixed(0) + " times longer than a precise reading every minute (" + dur(one) + ").")
-    + (adapt && IV[iv][0] > 1 ? " Includes " + EVT.length + " extra readings today, when walking or stress started and on falling asleep and waking." : "")
-    + " Between precise readings the ring tracks with the low-power light sensor and the KavAI model. Ring size 9, aged cell.";
+function lastPrecise(k) { let t = 0, why = "start of day", n = 0; for (const e of EVT) { if (e > k) break; t = e; why = DATA.states[DATA.state[e]]; n++; } return { t, why, n }; }
+function ivRender() { const p = plan();
+  $("ivdays").textContent = dur(p.days); $("ivn").textContent = Math.round(p.n);
+  $("ivnote").textContent = "You set nothing. The KavAI model watches with the low-power light sensor and calls a precise laser reading only when your body changes: walking or stress starting, falling asleep, waking. Average over this simulated day, at " + p.mw.toFixed(2) + " mW. Ring size 9, aged cell.";
   $("batt").textContent = "battery " + Math.max(1, Math.round(100 - i / 2880 * 100 / p.days)) + "%"; }   // cal stays 0: cuff check-in removed
 const $ = id => document.getElementById(id);
 const M = () => DATA.modes[mode];
@@ -635,7 +631,7 @@ function render() {
   [...$("ladder").children].forEach((e, k) => e.classList.toggle("on", k === lv));
   for (let k = 1; k <= 4; k++) $("sec" + k).setAttribute("class", "sec" + (lv === 1 ? " ppg" : (k === sec && (lv === 2 || lv === 3)) ? " spk" : (k === sec && lv === 4) ? " us" : ""));
   if (!live) { const lp = lastPrecise(i), ago = Math.floor((i - lp.t) / 2);
-    $("held").textContent = "One-minute reading, updated " + hhmm(j) + ". Last precise reading " + (ago < 1 ? "just now" : ago < 60 ? ago + " min ago" : Math.floor(ago / 60) + " h " + (ago % 60) + " min ago") + (lp.why === "timed" ? "." : " (activity change: " + lp.why + ").");
+    $("held").textContent = "One-minute reading, updated " + hhmm(j) + ". " + (lp.n ? "Last precise reading " : "Day started ") + (ago < 1 ? "just now" : ago < 60 ? ago + " min ago" : Math.floor(ago / 60) + " h " + (ago % 60) + " min ago") + (lp.n ? " (called by the KavAI model: " + lp.why + ")." : "."); $("ivsofar").textContent = lp.n;
     $("batt").textContent = "battery " + Math.max(1, Math.round(100 - i / 2880 * 100 / plan().days)) + "%"; $("scrub").value = i; }
   else $("held").textContent = "One-minute reading from the ring.";
   $("mini").innerHTML = chart(Math.max(0, i - 60), i + 1, 300, 110, false);
@@ -684,8 +680,6 @@ function tab(n) { for (const t of ["now", "day", "ring"]) { $("view-" + t).hidde
 for (const t of ["now", "day", "ring"]) $("tab-" + t).onclick = () => tab(t);
 $("pp").onclick = () => { playing = !playing; $("pp").textContent = playing ? "Pause" : "Play"; };
 $("speed").onclick = () => { speed = speed === 20 ? 120 : speed === 120 ? 600 : 20; $("speed").textContent = speed + "x"; };
-$("iv").oninput = e => { iv = +e.target.value; ivRender(); render(); };
-$("adapt").onchange = e => { adapt = e.target.checked; ivRender(); render(); };
 $("scrub").oninput = e => { i = +e.target.value; render(); };
 $("showtruth").onchange = render;
 
