@@ -380,7 +380,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
 <p class="adv"><strong>It fits inside the ring's radio chip.</strong> No extra processor is needed.</p></div>
 </div>
 <div class="tiles" style="margin-top:14px">
-<div class="tile"><p class="k">Battery life</p><p class="v">6.21 days</p><p class="u">between charges, for ring size 9 with an aged battery. One small sensor keeps watch and the ring takes three precise readings a day at set times. Up to 25 precise readings a day still fit inside the 3-day rule, which is the room <b class="kvb">KavAI</b> has to pick its own moments. Bigger rings last up to 7.64 days</p></div>
+<div class="tile"><p class="k">Battery life</p><p class="v">6.21 days</p><p class="u">between charges, for ring size 9 with an aged battery. One small sensor keeps watch and the ring takes three precise readings a day at set times. Up to 25 precise readings a day still fit inside the 3-day rule, which is the room <b class="kvb">KavAI</b> has to pick its own moments. When <b class="kvb">KavAI</b> calls up to 22 of its own readings a day on top of those three, the battery lasts about 3.3 days in simulation, and 3.0 days on its busiest day. Bigger rings last up to 7.64 days</p></div>
 <div class="tile"><p class="k">Accuracy in that setting</p><p class="v">± 7.4 to 7.6</p><p class="u">points from the doctor's cuff, inside the pass mark of 8. The ring needs at least six normal cuff readings in the first week to learn you. Passed in 2 of 3 simulation runs</p></div>
 <div class="tile"><p class="k">Ring width</p><p class="v">8.6 mm</p><p class="u">a little wider than today's smart rings. Fits ring sizes US 9 to 13</p></div>
 <div class="tile"><p class="k">Circuit board</p><p class="v">Drawn</p><p class="u">Every wire on the ring's circuit board is laid out at all five sizes, with zero rule errors. 416 parts plus the imec chips. Next: the fixes from the second review, then the order</p></div>
@@ -518,7 +518,7 @@ td.yes{color:var(--ppg);font-weight:600} td.no{color:var(--art);font-weight:600}
     </div>
     <div class="card" style="margin-top:14px">
       <p class="k">Precise readings, called by the <b class="kvb">KavAI</b> model</p>
-      <div class="ivout"><div><p class="v" id="ivn">--</p><p class="u">precise readings a day, on average</p></div><div><p class="v" id="ivdays">--</p><p class="u">battery per charge</p></div><div><p class="v" id="ivsofar">--</p><p class="u">called so far today</p></div></div>
+      <div class="ivout"><div><p class="v" id="ivn">--</p><p class="u">precise readings <b class="kvb">KavAI</b> called today</p></div><div><p class="v" id="ivdays">--</p><p class="u">battery per charge</p></div><div><p class="v" id="ivsofar">--</p><p class="u">called so far today</p></div></div>
       <p class="note" id="ivnote" style="margin-top:8px"></p>
     </div>
     <div class="card" style="margin-top:14px">
@@ -680,14 +680,15 @@ const IV = [[1, "1 minute"], [5, "5 minutes"], [15, "15 minutes"], [30, "30 minu
 let shown = null, lastGood = null, liveBuf = [];
 const RD = DATA.revd;
 const ACT = [DATA.states.indexOf("walking"), DATA.states.indexOf("stressed")], SLP = DATA.states.indexOf("asleep");
-const EVT = (() => { const e = []; let last = -99; const st = DATA.state;   // activity onsets: walking or stress starts, falling asleep, waking; at most one per 15 min
-  for (let k = 1; k < st.length; k++) { const on = (ACT.includes(st[k]) && !ACT.includes(st[k - 1])) || ((st[k] === SLP) !== (st[k - 1] === SLP)); if (on && k - last >= 30) { e.push(k); last = k; } } return e; })();
-function plan() { const n = EVT.length, mw = RD.base_mw + RD.per_spot_mw * (n - 3), days = RD.eol_mwh / mw / 24; return { n, mw, days }; }   // no setting: the model calls every precise reading itself
+const CAP = 22;   // ML R5 schedule K22: KavAI may call at most 22 precise readings a day, on top of 3 at set times, so the battery keeps 3 days
+const EVT = (() => { const e = []; let last = -99, tok = CAP / 4; const st = DATA.state;   // activity onsets: walking or stress starts, falling asleep, waking; at most one per 15 min
+  for (let k = 1; k < st.length; k++) { const on = (ACT.includes(st[k]) && !ACT.includes(st[k - 1])) || ((st[k] === SLP) !== (st[k - 1] === SLP)); tok = Math.min(CAP / 4, tok + CAP / 2880); if (on && k - last >= 30 && tok >= 1) { e.push(k); last = k; tok -= 1; } } return e.slice(0, CAP); })();
+function plan() { const n = EVT.length, mw = RD.base_mw + RD.per_spot_mw * n, days = RD.eol_mwh / mw / 24; return { n, mw, days }; }   // no setting: the model calls every precise reading itself
 function dur(days) { return days >= 1 ? days.toFixed(days >= 3 ? 1 : 2).replace(/\.?0+$/, "") + " days" : (days * 24).toFixed(0) + " hours"; }
 function lastPrecise(k) { let t = 0, why = "start of day", n = 0; for (const e of EVT) { if (e > k) break; t = e; why = DATA.states[DATA.state[e]]; n++; } return { t, why, n }; }
 function ivRender() { const p = plan();
   $("ivdays").textContent = dur(p.days); $("ivn").textContent = Math.round(p.n);
-  $("ivnote").textContent = "You set nothing. The KavAI model watches with the low-power light sensor and calls a precise laser reading only when your body changes: walking or stress starting, falling asleep, waking. Average over this simulated day, at " + p.mw.toFixed(2) + " mW. Ring size 9, aged battery.";
+  $("ivnote").textContent = "You set nothing. The KavAI model watches with the low-power light sensor and calls a precise laser reading when your body changes: walking or stress starting, falling asleep, waking. It may call up to " + CAP + " a day, on top of three at set times, so the battery always lasts 3 days. This simulated day, at " + p.mw.toFixed(2) + " mW. Ring size 9, aged battery.";
   $("batt").textContent = "battery " + Math.max(1, Math.round(100 - i / 2880 * 100 / p.days)) + "%"; }   // cal stays 0: cuff check-in removed
 const $ = id => document.getElementById(id);
 const M = () => DATA.modes[mode];
