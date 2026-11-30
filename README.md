@@ -1,7 +1,4 @@
-# Blood pressure ring and wristband: design pages
+# bp-ring-site
 
-Static website for the active-sensing blood pressure ring (`index.html`) and its wristband version (`wristband.html`).
-
-Everything shown is simulated or specified. Nothing has been built or measured on a person yet.
-
-The pages are generated; do not edit them by hand. They are rebuilt and pushed here whenever the design changes.
+The public site has been taken down at the owner's request (2026-11-30).
+The pages are kept in this repository's history; revert the takedown commit to restore them.
